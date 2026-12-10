@@ -45,6 +45,8 @@ ol, ul { margin: 0; }
 .item-title a { text-decoration: none; }
 .item-sub, .item-summary { margin: 0; }
 .item-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.item-thumb-empty { display: none; }
+.home-menu .wrap { padding-inline: 0; justify-content: space-between; }
 .rating { white-space: nowrap; letter-spacing: .08em; }
 .empty { padding-block: 1.5rem; }
 

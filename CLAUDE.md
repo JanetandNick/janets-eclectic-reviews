@@ -104,3 +104,4 @@ Never rename the folder of a published review: its address is what search engine
 - 2026-12-10: IONOS Deploy Now ordered and linked to GitHub; domain connected; "Returning soon" page live on `main`.
 - 2026-12-10: Site generator, search, sections and three draft looks built on branch `design-drafts`. Sections as Nick specified: Books (Fiction, Non-fiction); Restaurants (UK, Europe, Other); Hotels (UK, Abroad); Places (UK, Abroad); Other.
 - 2026-12-10: Nick chose the "evening" look. Added a place for Janet's photo at the top of the home page (placeholder shown in previews only).
+- 2026-12-10: At Nick's request: every summary shows a small square version of the review's main picture (`thumb.jpg`, made by the build; reviews with no picture get a tile with the section's initial); the home page has no small title at the top; its menu and search sit under the title block, above "Latest reviews".

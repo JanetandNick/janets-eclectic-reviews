@@ -7,7 +7,7 @@ Usage (from the repository root):
     python3 _source/build.py --theme evening # override the theme in site.json
     python3 _source/build.py --samples --out /tmp/x   # placeholder reviews, previews only
 
-Needs: Python 3 and the 'markdown' package (pip install markdown).
+Needs: Python 3 and the 'markdown' and 'pillow' packages (pip install markdown pillow).
 See CLAUDE.md in the repository root for how everything fits together.
 """
 import argparse
@@ -19,12 +19,16 @@ import shutil
 import sys
 from pathlib import Path
 
+import io
+
 import markdown
+from PIL import Image, ImageOps
 
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 MANIFEST = ".generated.json"
+HOME_MENU = "<!--home-menu-->"
 
 
 def esc(s):
@@ -128,6 +132,15 @@ def load(site, base):
     return reviews
 
 
+def make_thumb(path, size=480):
+    """Small square version of a review's main picture, for lists."""
+    im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
+    im = ImageOps.fit(im, (size, size), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80, optimize=True)
+    return buf.getvalue()
+
+
 # ---------- HTML pieces ----------
 
 def stars(n):
@@ -145,13 +158,15 @@ def where_url(r):
 
 
 def item(r, level="h3", show_where=True):
-    thumb = ""
     if r["cover"]:
-        thumb = f'<a class="item-thumb" href="{r["url"]}" tabindex="-1" aria-hidden="true"><img src="{r["url"]}{esc(r["cover"])}" alt="" loading="lazy"></a>'
+        thumb = f'<a class="item-thumb" href="{r["url"]}" tabindex="-1" aria-hidden="true"><img src="{r["url"]}thumb.jpg" alt="" loading="lazy"></a>'
+    else:
+        # no picture: a small tile with the section's initial keeps lists aligned (themes may hide it)
+        thumb = f'<span class="item-thumb item-thumb-empty" aria-hidden="true">{esc(r["section"]["name"][0])}</span>'
     sub = f'<p class="item-sub">{esc(r["subtitle"])}</p>' if r["subtitle"] else ""
     sec = f'<a class="item-section" href="{where_url(r)}">{esc(where(r))}</a>' if show_where else ""
     return (
-        f'<li class="item sec-{r["section"]["slug"]}{" has-thumb" if thumb else ""}">'
+        f'<li class="item sec-{r["section"]["slug"]}{" has-thumb" if r["cover"] else ""}">'
         f'<time class="item-date" datetime="{r["date"].isoformat()}">{long_date(r["date"])}</time>'
         f'<div class="item-body"><{level} class="item-title"><a href="{r["url"]}">{esc(r["title"])}</a></{level}>'
         f"{sub}{sec}{stars(r['rating'])}"
@@ -175,6 +190,22 @@ def page(site, *, title, description, path, body, body_class, current=None, extr
         f'<li><a href="/{s["slug"]}/"{" aria-current=\"page\"" if current == s["slug"] else ""}>{esc(s["name"])}</a></li>'
         for s in site["sections"]
     )
+    menu = f"""<nav aria-label="Sections"><ul class="nav">{nav}</ul></nav>
+<form class="search-form" action="/search/" role="search">
+<label class="vh" for="q">Search reviews</label>
+<input id="q" name="q" type="search" placeholder="Search reviews" autocomplete="off">
+<button type="submit">Search</button>
+</form>"""
+    if HOME_MENU in body:
+        # home page: no small title; the menu and search go where the body asks for them
+        top_header = ""
+        body = body.replace(HOME_MENU, f'<div class="site-header home-menu"><div class="wrap">{menu}</div></div>')
+    else:
+        top_header = f'''<header class="site-header"><div class="wrap">
+<a class="site-name" href="/">{esc(site['name'])}</a>
+{menu}
+</div></header>
+'''
     return f"""<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -192,16 +223,7 @@ def page(site, *, title, description, path, body, body_class, current=None, extr
 </head>
 <body class="{body_class} theme-{site['theme']}">
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header"><div class="wrap">
-<a class="site-name" href="/">{esc(site['name'])}</a>
-<nav aria-label="Sections"><ul class="nav">{nav}</ul></nav>
-<form class="search-form" action="/search/" role="search">
-<label class="vh" for="q">Search reviews</label>
-<input id="q" name="q" type="search" placeholder="Search reviews" autocomplete="off">
-<button type="submit">Search</button>
-</form>
-</div></header>
-<main id="main">
+{top_header}<main id="main">
 {body}
 </main>
 <footer class="site-footer"><div class="wrap">
@@ -244,6 +266,7 @@ def build(site, reviews, out):
         portrait = f'<figure class="portrait"><img src="/assets/{esc(pic.name)}" alt="{esc(site.get("portrait", {}).get("alt", ""))}"></figure>'
     home = f"""<div class="wrap">
 <section class="intro{' has-portrait' if portrait else ''}">{portrait}<div class="intro-text"><h1>{esc(site['name'])}</h1><p class="tagline">{esc(site['tagline'])}</p></div></section>
+{HOME_MENU}
 <section class="recent" aria-labelledby="recent-h"><h2 id="recent-h">Latest reviews</h2>
 {items(reviews[: site['recent_count']])}
 </section>
@@ -311,6 +334,8 @@ def build(site, reviews, out):
         write(f"{rel}/index.html", page(site, title=r["title"], description=r["summary"], path=r["url"], body=body, body_class="page-review", current=s["slug"], extra_head=head))
         for name in r["images"]:
             write(f"{rel}/{name}", (r["folder"] / name).read_bytes())
+        if r["cover"]:
+            write(f"{rel}/thumb.jpg", make_thumb(r["folder"] / r["cover"]))
 
     # search
     index = [{"t": r["title"], "s": r["subtitle"], "w": where(r), "u": r["url"], "d": long_date(r["date"]), "m": r["summary"], "r": r["rating"], "c": r["section"]["slug"], "x": r["text"].lower()} for r in reviews]
