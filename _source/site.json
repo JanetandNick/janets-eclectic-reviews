@@ -4,6 +4,7 @@
   "url": "https://janetseclecticreviews.org.uk",
   "theme": "evening",
   "recent_count": 5,
+  "testing": true,
   "portrait": {
     "file": "janet.jpg",
     "alt": "Janet at her laptop"

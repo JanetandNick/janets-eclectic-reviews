@@ -219,10 +219,12 @@ def page(site, *, title, description, path, body, body_class, current=None, extr
 <meta property="og:url" content="{site['url']}{path}">
 <meta property="og:site_name" content="{esc(site['name'])}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{'<meta name="robots" content="noindex, nofollow">' if site.get("testing") else ''}
 {extra_head}<link rel="stylesheet" href="/assets/style.css?v={site['_stamp']}">
 </head>
 <body class="{body_class} theme-{site['theme']}">
 <a class="skip" href="#main">Skip to content</a>
+{'<p class="test-banner">This site is being set up. The reviews here are invented test content.</p>' if site.get("testing") else ''}
 {top_header}<main id="main">
 {body}
 </main>
@@ -372,7 +374,10 @@ def build(site, reviews, out):
     sm += "".join(f"<url><loc>{site['url']}{u}</loc></url>\n" for u in urls)
     sm += "".join(f"<url><loc>{site['url']}{r['url']}</loc><lastmod>{r['date'].isoformat()}</lastmod></url>\n" for r in reviews)
     write("sitemap.xml", sm + "</urlset>\n")
-    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /_source/\n\nSitemap: {site['url']}/sitemap.xml\n")
+    if site.get("testing"):
+        write("robots.txt", "User-agent: *\nDisallow: /\n")
+    else:
+        write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /_source/\n\nSitemap: {site['url']}/sitemap.xml\n")
     return written
 
 
@@ -401,9 +406,13 @@ def main():
     site = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
     if a.theme:
         site["theme"] = a.theme
-    if a.samples and Path(a.out).resolve() == ROOT:
+    # "testing": true in site.json publishes the placeholder reviews, hidden from search engines,
+    # so the live site can be tried out before Janet's own reviews go in.
+    testing = bool(site.get("testing"))
+    if a.samples and not testing and Path(a.out).resolve() == ROOT:
         sys.exit("--samples is for previews only: give --out a folder outside the site")
-    reviews = load(site, SRC / ("sample-reviews" if a.samples else "reviews"))
+    samples = a.samples or testing
+    reviews = load(site, SRC / ("sample-reviews" if samples else "reviews"))
     seen = {}
     for r in reviews:
         if r["url"] in seen:
@@ -414,7 +423,7 @@ def main():
     want = site.get("portrait", {}).get("file")
     if want and (SRC / "images" / want).is_file():
         site["_portrait"] = SRC / "images" / want
-    elif a.samples:
+    elif samples:
         site["_portrait"] = SRC / "sample-reviews" / "portrait-placeholder.jpg"
     site["_year"] = dt.date.today().year
     site["_stamp"] = dt.datetime.now().strftime("%Y%m%d%H%M")
