@@ -59,6 +59,18 @@ ol, ul { margin: 0; }
 .prose blockquote { margin: 1.5rem 0; padding-left: 1.2rem; border-left: 3px solid currentColor; }
 .prose a { text-underline-offset: .15em; }
 .crumbs a { text-underline-offset: .15em; }
+.lead-pic { margin: 0 0 1.5rem; }
+.lead-pic img { max-height: 24rem; width: auto; }
+.facts { margin: 0 0 1.75rem; font-size: .95em; }
+.facts div { display: flex; gap: .6rem; padding-block: .2rem; }
+.facts dt { flex: 0 0 9.5rem; }
+.facts dd { margin: 0; }
+.prose::after { content: ""; display: block; clear: both; }
+@media (min-width: 40rem) {
+  .prose .lead-pic { float: right; width: 13rem; margin: .3rem 0 1.25rem 2rem; }
+  .prose .lead-pic img { width: 100%; max-height: none; }
+}
+@media (max-width: 30rem) { .facts div { flex-direction: column; gap: 0; } .facts dt { flex: none; } }
 
 .site-footer { margin-top: 5rem; padding-block: 2rem; font-size: .9rem; }
 .site-footer p { margin: 0; }

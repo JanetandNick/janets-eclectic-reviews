@@ -29,6 +29,8 @@ ROOT = SRC.parent
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 MANIFEST = ".generated.json"
 HOME_MENU = "<!--home-menu-->"
+# optional header lines shown as a details list on the review page (mostly for books)
+FACTS = [("author", "Author"), ("published", "Published"), ("series", "Series"), ("recommendation", "Recommendation")]
 
 
 def esc(s):
@@ -90,12 +92,26 @@ def parse_review(path, section, sub):
     rating = None
     if meta.get("rating"):
         rating = max(0, min(5, int(float(meta["rating"]))))
+    date = dt.date.fromisoformat(meta["date"])
+    label = meta.get("date_label")
+    date_text = long_date(date) if label is None else ("" if label.lower() == "none" else label)
+    facts = [(name, meta[key]) for key, name in FACTS if meta.get(key)]
+    # the main picture is shown at the top of the review unless the text already places it
+    lead = cover if cover and f'src="{cover}"' not in body else None
+    for key, _ in FACTS:
+        if meta.get(key):
+            text += " " + meta[key]
     slug = folder.name
     parts = [section["slug"]] + ([sub["slug"]] if sub else []) + [slug]
     return {
         "title": meta["title"],
-        "subtitle": meta.get("subtitle", ""),
-        "date": dt.date.fromisoformat(meta["date"]),
+        "subtitle": meta.get("subtitle") or meta.get("author", ""),
+        "tagline": meta.get("tagline") or meta.get("subtitle", ""),
+        "author": meta.get("author", ""),
+        "facts": facts,
+        "lead": lead,
+        "date": date,
+        "date_text": date_text,
         "rating": rating,
         "summary": summary,
         "body": body,
@@ -133,9 +149,9 @@ def load(site, base):
 
 
 def make_thumb(path, size=480):
-    """Small square version of a review's main picture, for lists."""
+    """Small version of a review's main picture, for lists. Keeps the picture's own shape."""
     im = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
-    im = ImageOps.fit(im, (size, size), Image.LANCZOS)
+    im.thumbnail((size, size), Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80, optimize=True)
     return buf.getvalue()
@@ -167,7 +183,7 @@ def item(r, level="h3", show_where=True):
     sec = f'<a class="item-section" href="{where_url(r)}">{esc(where(r))}</a>' if show_where else ""
     return (
         f'<li class="item sec-{r["section"]["slug"]}{" has-thumb" if r["cover"] else ""}">'
-        f'<time class="item-date" datetime="{r["date"].isoformat()}">{long_date(r["date"])}</time>'
+        f'<time class="item-date" datetime="{r["date"].isoformat()}">{esc(r["date_text"])}</time>'
         f'<div class="item-body"><{level} class="item-title"><a href="{r["url"]}">{esc(r["title"])}</a></{level}>'
         f"{sub}{sec}{stars(r['rating'])}"
         f'<p class="item-summary">{esc(r["summary"])}</p></div>{thumb}</li>'
@@ -224,7 +240,7 @@ def page(site, *, title, description, path, body, body_class, current=None, extr
 </head>
 <body class="{body_class} theme-{site['theme']}">
 <a class="skip" href="#main">Skip to content</a>
-{'<p class="test-banner">This site is being set up. The reviews here are invented test content.</p>' if site.get("testing") else ''}
+{'<p class="test-banner">' + ("This site is being set up. The reviews here are invented test content." if site.get("_samples") else "This site is being set up and is not open yet.") + '</p>' if site.get("testing") else ''}
 {top_header}<main id="main">
 {body}
 </main>
@@ -313,7 +329,7 @@ def build(site, reviews, out):
         ld = {
             "@context": "https://schema.org", "@type": "Review", "name": r["title"],
             "datePublished": r["date"].isoformat(), "author": {"@type": "Person", "name": "Janet"},
-            "itemReviewed": {"@type": "Book" if s["slug"] == "books" else "Restaurant" if s["slug"] == "restaurants" else "Hotel" if s["slug"] == "hotels" else "Place" if s["slug"] == "places" else "Thing", "name": r["title"]},
+            "itemReviewed": ({"author": {"@type": "Person", "name": r["author"]}} if r["author"] else {}) | {"@type": "Book" if s["slug"] == "books" else "Restaurant" if s["slug"] == "restaurants" else "Hotel" if s["slug"] == "hotels" else "Place" if s["slug"] == "places" else "Thing", "name": r["title"]},
             "reviewBody": r["text"][:5000],
         }
         if r["rating"] is not None:
@@ -322,13 +338,21 @@ def build(site, reviews, out):
         if r["cover"]:
             head += f'<meta property="og:image" content="{site["url"]}{r["url"]}{esc(r["cover"])}">\n'
         head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
-        sub = f'<p class="review-sub">{esc(r["subtitle"])}</p>' if r["subtitle"] else ""
+        sub = f'<p class="review-sub">{esc(r["tagline"])}</p>' if r["tagline"] else ""
+        facts = ""
+        if r["facts"]:
+            facts = '<dl class="facts">' + "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in r["facts"]) + "</dl>"
+        lead = ""
+        if r["lead"]:
+            alt = f"Cover of {r['title']}" if s["slug"] == "books" else ""
+            lead = f'<figure class="lead-pic"><img src="{esc(r["lead"])}" alt="{esc(alt)}"></figure>'
+        when = f'<time datetime="{r["date"].isoformat()}">{esc(r["date_text"])}</time>' if r["date_text"] else ""
         body = f"""<div class="wrap sec-{s['slug']}">
 <article class="review">
 <header class="review-head"><nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>
 <h1>{esc(r['title'])}</h1>{sub}
-<p class="review-meta"><time datetime="{r['date'].isoformat()}">{long_date(r['date'])}</time>{stars(r['rating'])}</p></header>
-<div class="prose">{r['body']}</div>
+<p class="review-meta">{when}{stars(r['rating'])}</p></header>
+<div class="prose">{lead}{facts}{r['body']}</div>
 </article>
 {more}
 </div>"""
@@ -340,7 +364,7 @@ def build(site, reviews, out):
             write(f"{rel}/thumb.jpg", make_thumb(r["folder"] / r["cover"]))
 
     # search
-    index = [{"t": r["title"], "s": r["subtitle"], "w": where(r), "u": r["url"], "d": long_date(r["date"]), "m": r["summary"], "r": r["rating"], "c": r["section"]["slug"], "x": r["text"].lower()} for r in reviews]
+    index = [{"t": r["title"], "s": r["subtitle"], "w": where(r), "u": r["url"], "d": r["date_text"], "m": r["summary"], "r": r["rating"], "c": r["section"]["slug"], "x": r["text"].lower()} for r in reviews]
     write("search-index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")))
     body = """<div class="wrap">
 <header class="list-head"><h1>Search</h1>
@@ -408,10 +432,12 @@ def main():
         site["theme"] = a.theme
     # "testing": true in site.json publishes the placeholder reviews, hidden from search engines,
     # so the live site can be tried out before Janet's own reviews go in.
+    # "sample_content": true swaps Janet's reviews for the invented ones (only ever alongside testing).
     testing = bool(site.get("testing"))
-    if a.samples and not testing and Path(a.out).resolve() == ROOT:
-        sys.exit("--samples is for previews only: give --out a folder outside the site")
-    samples = a.samples or testing
+    samples = a.samples or bool(site.get("sample_content"))
+    if samples and not testing and Path(a.out).resolve() == ROOT:
+        sys.exit("Sample reviews can only go into the site itself while \"testing\" is on in site.json")
+    site["_samples"] = samples
     reviews = load(site, SRC / ("sample-reviews" if samples else "reviews"))
     seen = {}
     for r in reviews:
@@ -423,7 +449,7 @@ def main():
     want = site.get("portrait", {}).get("file")
     if want and (SRC / "images" / want).is_file():
         site["_portrait"] = SRC / "images" / want
-    elif samples:
+    elif samples or testing:
         site["_portrait"] = SRC / "sample-reviews" / "portrait-placeholder.jpg"
     site["_year"] = dt.date.today().year
     site["_stamp"] = dt.datetime.now().strftime("%Y%m%d%H%M")

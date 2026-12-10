@@ -7,6 +7,7 @@ Read this first in every session. Update it whenever something here changes, and
 - Janet's personal review site at https://janetseclecticreviews.org.uk, restarted in December 2026 by her husband Nick as her Christmas present.
 - Nick and Janet do everything through Claude. A typical request: Janet attaches a photo or two and some text and says "add this to the restaurant reviews".
 - Janet's words are hers. Fix obvious typos; do not rewrite, shorten or embellish her reviews unless asked.
+- British English always (Nick, 10 Dec 2026): in corrections, in anything written for the site, and in replies to Nick and Janet.
 - The old site had some reviews that Nick calls "a bit risqué by today's standards". Only bring old material across after Nick or Janet has approved the specific items. Nick has a backup of the old site somewhere (not yet found as of 10 Dec 2026).
 
 ## How publishing works
@@ -30,6 +31,7 @@ _source/css/theme-*.css    one file per look
 _source/fonts/<theme>/     self-hosted fonts (open licences, licence files alongside)
 _source/search.js          the search page's script
 _source/build.py           the generator
+_source/tools/             one-off importers for Janet's old documents (see "Janet's archive")
 .htaccess                  404 page; hides _source and these notes from the web
 ```
 
@@ -62,12 +64,17 @@ Pages use addresses starting with `/`, so preview through a local web server, no
    rating: 4            (optional, whole number 0 to 5; leave the line out if Janet gives no score)
    summary: optional one or two sentences for lists and search engines; otherwise the opening sentences are used
    cover: optional file name of the picture to use as the thumbnail; otherwise the first picture
+   date_label: optional text shown in place of the date, e.g. "February 2026"; "none" shows no date (date is still needed for ordering)
+   author / published / series / recommendation: optional, shown as a details list (used for books; author also appears in lists)
+   tagline: optional line under the title, e.g. a book's own subtitle
    ---
 
    The review text, in Markdown. A picture on a line of its own:
 
    ![Caption shown under the picture](dining-room.jpg)
    ```
+
+   The main picture is shown at the top of the review (floated right on wide screens) unless the text places it with `![...](...)`. For books it is the cover, saved as `cover.jpg`.
 
 4. Photos go in the same folder. Before adding them: turn them the right way up, shrink to at most 1600 px on the long side, save as JPEG at quality 82, strip location data, and give them plain lower-case hyphenated names.
 5. Rebuild, preview, show Janet or Nick, then commit and push to `main` when they approve.
@@ -90,12 +97,29 @@ Never rename the folder of a published review: its address is what search engine
 - Check a phone width (about 390 px) and a desktop width; nothing should scroll sideways.
 - No sample content is on `main`, unless test mode is deliberately on (see open items).
 
+## Janet's archive
+
+Nick's folder `F:\New documents\Book reviews` on his computer (ask for folder access) holds:
+
+- `Reviews 2026/Book Reviews 2026.odt`: imported 10 Dec 2026 with `_source/tools/import_books_2026.py` (55 reviews: 39 fiction, 16 non-fiction). Its `FIXES` list records every typo corrected.
+- `Reviews 2026/Various Reviews2026.odt` (not books), `Reviews 2025/`, `Reviews 2024/` (documents, pictures, some saved web pages), eleven `Books 20xx.odt` files (2000 to 2008, pre-2005) and `Old book reviews (desktop)/` (1984 to 1993): NOT yet imported. Layouts differ between documents, so read each one before adapting the importer. Older material needs Nick's approval item by item (see "What this is").
+- Each document is a year's numbered reading list: title, author, year on one line; an optional series or subtitle line; "Recommendation:" (how Janet came to the book); the review; the date read. The date read is the review's `date`.
+
+Decisions made for the 2026 import (Nick to confirm):
+
+- Left out because they have no review text: Telling Tales, Smoke and Murders, Vengeance, Black Eyed Susans, My Name is Lucy Barton, No Sweet Sorrow, The Botanist's Daughter, Pearl, Down Among The Dead Men, The Lemur (one line only), Hot Milk (unnumbered).
+- Names corrected: Mick Herron, Billy Connolly, Georgia O'Keeffe, Camille Pissarro, Ben Macintyre, Elliot Rappaport, Tim Willasey-Wilsey.
+- "The Director" has no author in the document (left blank) and is shown as "Did not finish, August 2026". "Vigil" has no date read (shown with no date; placed at the end of September). "In My Own Time" shows "February 2026".
+- "(link)" notes in the text: linked where the other review exists (The Spy and the Devil, In Venezuela). Still to link once earlier years are imported: "Rules of Civility" (in Table for Two) and "When the Guilty Cry" (in What The Shadows Hide).
+- Pictures: only the cover images Janet had saved in `Review Pics` are used (18 of the 55). Unused: the covers for Pearl and The Lemur. Do not fetch covers from Amazon or other shops; a review without a picture gets the initial tile. Janet or Nick can add a picture to the folder at any time.
+
 ## Open items
 
 - [ ] Nick to supply the photo of Janet at her laptop for the top of the home page. Save it (prepared as for review photos) as `_source/images/janet.jpg`; `portrait` in `site.json` already points at it. The frame is an arch, 4:5 upright, so a wide photo gets cropped at the sides: check the crop with Nick, and change the frame shape in `theme-evening.css` (`.portrait`) if it does not suit.
 - [ ] The IONOS project is on the 50 MB "Starter" package; Nick bought the 1 GB "Static" package. It needs moving before many photos are added (project settings, or ask IONOS support). Keep an eye on the size of the published site.
 - [ ] Nick to find the backup of the old site so old book reviews can be brought across.
-- [ ] TEST MODE IS ON (`"testing": true` in `site.json`, set 10 Dec 2026 at Nick's request): the live site shows the invented sample reviews and the placeholder portrait, with a banner, a noindex tag and a robots.txt that blocks search engines. Before the real launch: remove the `testing` line, rebuild, and check that no sample pages remain and robots.txt allows indexing again.
+- [ ] TEST MODE IS ON (`"testing": true` in `site.json`): the live site carries a yellow "being set up" strip, a noindex tag and a robots.txt that blocks search engines, and shows the placeholder portrait until Janet's photo is supplied. Since 10 Dec 2026 it shows Janet's real 2026 book reviews, not the samples (`"sample_content": true` would bring the samples back; only allowed while testing). Before the real launch: remove the `testing` line, rebuild, and check robots.txt allows indexing again.
+- [ ] Nick to confirm the things flagged from the 2026 import (see "Janet's archive").
 - [ ] It is a Christmas surprise: do not announce or link the site anywhere before Nick says so.
 
 ## Log
@@ -106,3 +130,4 @@ Never rename the folder of a published review: its address is what search engine
 - 2026-12-10: At Nick's request: every summary shows a small square version of the review's main picture (`thumb.jpg`, made by the build; reviews with no picture get a tile with the section's initial); the home page has no small title at the top; its menu and search sit under the title block, above "Latest reviews".
 - 2026-12-10: Nick asked to try the site for real with dummy content. Evening look published to `main` in test mode.
 - 2026-12-10: Live site checked in a browser: domain and certificate work, search works, `_source` is hidden. Nick is happy with the look. Next expected work: Janet's photo, the old backup, then real reviews from Boxing Day onwards.
+- 2026-12-10: Imported Janet's 2026 book reviews (55) from Nick's archive folder and published them in test mode. Review pages gained a details list (author, published, series, recommendation) and a cover picture; thumbnails now keep the picture's shape.

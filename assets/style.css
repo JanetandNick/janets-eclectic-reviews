@@ -59,6 +59,18 @@ ol, ul { margin: 0; }
 .prose blockquote { margin: 1.5rem 0; padding-left: 1.2rem; border-left: 3px solid currentColor; }
 .prose a { text-underline-offset: .15em; }
 .crumbs a { text-underline-offset: .15em; }
+.lead-pic { margin: 0 0 1.5rem; }
+.lead-pic img { max-height: 24rem; width: auto; }
+.facts { margin: 0 0 1.75rem; font-size: .95em; }
+.facts div { display: flex; gap: .6rem; padding-block: .2rem; }
+.facts dt { flex: 0 0 9.5rem; }
+.facts dd { margin: 0; }
+.prose::after { content: ""; display: block; clear: both; }
+@media (min-width: 40rem) {
+  .prose .lead-pic { float: right; width: 13rem; margin: .3rem 0 1.25rem 2rem; }
+  .prose .lead-pic img { width: 100%; max-height: none; }
+}
+@media (max-width: 30rem) { .facts div { flex-direction: column; gap: 0; } .facts dt { flex: none; } }
 
 .site-footer { margin-top: 5rem; padding-block: 2rem; font-size: .9rem; }
 .site-footer p { margin: 0; }
@@ -115,7 +127,7 @@ h1, h2, h3 { font-weight: 400; }
 .item { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; column-gap: 1.2rem; padding-block: 1.35rem; border-bottom: 1px solid var(--rule); }
 .item:last-child { border-bottom: 0; }
 .item-thumb { grid-column: 1; grid-row: 1; align-self: start; margin-top: .2rem; }
-.item-thumb img { aspect-ratio: 1; border-radius: 4px; }
+.item-thumb img { aspect-ratio: auto; border-radius: 3px; }
 .item-thumb-empty { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid var(--rule); border-radius: 4px; font-family: var(--display); font-size: 1.7rem; color: var(--gold); }
 .item-body { grid-column: 2; grid-row: 1; }
 .item-date { grid-column: 3; grid-row: 1; color: var(--muted); font-size: .95rem; padding-top: .5rem; white-space: nowrap; }
@@ -165,6 +177,11 @@ h1, h2, h3 { font-weight: 400; }
 .review-head::after { content: ""; display: block; width: 4.5rem; height: 2px; margin: 2rem auto 0; background: var(--gold); }
 .prose { margin: 2.5rem auto 0; font-size: 1.2rem; line-height: 1.7; }
 .prose a { color: var(--gold); }
+.lead-pic img { border-radius: 3px; box-shadow: 0 0 0 1px var(--rule); }
+.facts { border-block: 1px solid var(--rule); padding-block: .7rem; }
+.facts dt { color: var(--gold); font-size: .9em; }
+.facts dd { color: var(--muted); }
+@media (max-width: 39.99rem) { .lead-pic img { margin-inline: auto; max-height: 19rem; } }
 .prose figcaption { color: var(--muted); text-align: center; }
 .prose blockquote { border-color: var(--gold); }
 

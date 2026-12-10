@@ -96,3 +96,5 @@ a.item-section:hover { text-decoration: underline; }
 .prose blockquote { border-left: 8px solid var(--sec); }
 
 .site-footer { border-top: 2px solid var(--ink); font-weight: 600; }
+
+.facts dt { color: var(--muted); }
