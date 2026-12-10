@@ -48,6 +48,7 @@ def long_date(d):
 
 
 def plain(html_text):
+    html_text = re.sub(r"</?(a|em|strong|code|span)\b[^>]*>", "", html_text)   # inline tags leave no gap
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", html_text))).strip()
 
 
