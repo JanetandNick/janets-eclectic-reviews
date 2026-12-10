@@ -65,7 +65,7 @@ Pages use addresses starting with `/`, so preview through a local web server, no
    summary: optional one or two sentences for lists and search engines; otherwise the opening sentences are used
    cover: optional file name of the picture to use as the thumbnail; otherwise the first picture
    date_label: optional text shown in place of the date, e.g. "February 2026"; "none" shows no date (date is still needed for ordering)
-   author / published / series / recommendation: optional, shown as a details list (used for books; author also appears in lists)
+   author / published / series / recommendation / where / website: optional, shown as a details list (books use the first four, restaurants and hotels the last two; author also appears in lists)
    tagline: optional line under the title, e.g. a book's own subtitle
    ---
 
@@ -102,7 +102,8 @@ Never rename the folder of a published review: its address is what search engine
 Nick's folder `F:\New documents\Book reviews` on his computer (ask for folder access) holds:
 
 - `Reviews 2026/Book Reviews 2026.odt`: imported 10 Dec 2026 with `_source/tools/import_books_2026.py` (55 reviews: 39 fiction, 16 non-fiction). Its `FIXES` list records every typo corrected.
-- `Reviews 2026/Various Reviews2026.odt` (not books), `Reviews 2025/`, `Reviews 2024/` (documents, pictures, some saved web pages), eleven `Books 20xx.odt` files (2000 to 2008, pre-2005) and `Old book reviews (desktop)/` (1984 to 1993): NOT yet imported. Layouts differ between documents, so read each one before adapting the importer. Older material needs Nick's approval item by item (see "What this is").
+- `Reviews 2026/Various Reviews2026.odt` (restaurants, cafes, hotels): imported 10 Dec 2026 with `_source/tools/import_various_2026.py` (45 reviews: 37 in Restaurants UK, 8 in Hotels UK). No regular layout, so each entry is listed by hand in the script, with its `FIXES` and `SKIP` lists.
+- `Reviews 2025/`, `Reviews 2024/` (documents, pictures, some saved web pages), eleven `Books 20xx.odt` files (2000 to 2008, pre-2005) and `Old book reviews (desktop)/` (1984 to 1993): NOT yet imported. Layouts differ between documents, so read each one before adapting the importer. Older material needs Nick's approval item by item (see "What this is").
 - Each document is a year's numbered reading list: title, author, year on one line; an optional series or subtitle line; "Recommendation:" (how Janet came to the book); the review; the date read. The date read is the review's `date`.
 
 Decisions made for the 2026 import (Nick to confirm):
@@ -112,6 +113,15 @@ Decisions made for the 2026 import (Nick to confirm):
 - "The Director" has no author in the document (left blank) and is shown as "Did not finish, August 2026". "Vigil" has no date read (shown with no date; placed at the end of September). "In My Own Time" shows "February 2026".
 - "(link)" notes in the text: linked where the other review exists (The Spy and the Devil, In Venezuela). Still to link once earlier years are imported: "Rules of Civility" (in Table for Two) and "When the Guilty Cry" (in What The Shadows Hide).
 - Pictures: only the cover images Janet had saved in `Review Pics` are used (18 of the 55). Unused: the covers for Pearl and The Lemur. Do not fetch covers from Amazon or other shops; a review without a picture gets the initial tile. Janet or Nick can add a picture to the folder at any time.
+
+Decisions made for the 2026 "Various" import (Nick to confirm):
+
+- Left out as unfinished (no text, notes only, or a gap): The Swan, Loddon (has "xxx" where a dish should be); The Derby (Hilton Curio), London; Doubletree Bristol City Centre; Latino Street Bites, Bristol; Harbour House, Bristol; Base Camp Indian Kitchen, Cardiff; Morinoya, London; Radnorshire Arms, Presteigne; Cwmru Hotel, Marine Hotel, Baravin and Ultracomida, Aberystwyth; Red Earth. Janet can finish any of them and ask for it to be added.
+- Titles were given a town ("Rockfish, Exeter") so the web address names the place. Cafes and pubs are filed under Restaurants, UK. The combined "Hilton Hotel Utilita" entry was split into the hotel and its restaurant, Beefy's. Moor Hall Hotel (hotel and dinner in one piece) is under Hotels.
+- Dates: the Cardiff trip reviews show "1–6 September 2026"; Hanwoo Village and Nonos show "October 2026"; Wagamama "March 2026"; Falgate Inn "April 2026".
+- "$3.50" in the Greek Gourmet review was changed to "£3.50". The telephone and opening-hours line for Bizzarro was dropped (it goes out of date).
+- No pictures in this document; all show the initial tile.
+- Several reviews are frank about named businesses (for example the Holiday Inn room and the Greek Gourmet lunch). They are Janet's honest account and are published as written; Nick has been told.
 
 ## Open items
 
@@ -131,3 +141,4 @@ Decisions made for the 2026 import (Nick to confirm):
 - 2026-12-10: Nick asked to try the site for real with dummy content. Evening look published to `main` in test mode.
 - 2026-12-10: Live site checked in a browser: domain and certificate work, search works, `_source` is hidden. Nick is happy with the look. Next expected work: Janet's photo, the old backup, then real reviews from Boxing Day onwards.
 - 2026-12-10: Imported Janet's 2026 book reviews (55) from Nick's archive folder and published them in test mode. Review pages gained a details list (author, published, series, recommendation) and a cover picture; thumbnails now keep the picture's shape.
+- 2026-12-10: Imported the 2026 restaurant, cafe and hotel reviews (45) and published them in test mode. Review pages can now show "Where" and "Website".

@@ -30,7 +30,8 @@ IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 MANIFEST = ".generated.json"
 HOME_MENU = "<!--home-menu-->"
 # optional header lines shown as a details list on the review page (mostly for books)
-FACTS = [("author", "Author"), ("published", "Published"), ("series", "Series"), ("recommendation", "Recommendation")]
+FACTS = [("author", "Author"), ("published", "Published"), ("series", "Series"), ("recommendation", "Recommendation"),
+         ("where", "Where"), ("website", "Website")]
 
 
 def esc(s):
@@ -163,6 +164,14 @@ def stars(n):
     if n is None:
         return ""
     return f'<span class="rating" role="img" aria-label="{n} out of 5">{"★" * n}{"☆" * (5 - n)}</span>'
+
+
+def fact_value(name, value):
+    if name == "Website":
+        url = value if value.startswith("http") else "https://" + value
+        shown = re.sub(r"^https?://(www\.)?", "", value).rstrip("/")
+        return f'<a href="{esc(url)}" rel="noopener">{esc(shown)}</a>'
+    return esc(value)
 
 
 def where(r):
@@ -341,7 +350,7 @@ def build(site, reviews, out):
         sub = f'<p class="review-sub">{esc(r["tagline"])}</p>' if r["tagline"] else ""
         facts = ""
         if r["facts"]:
-            facts = '<dl class="facts">' + "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in r["facts"]) + "</dl>"
+            facts = '<dl class="facts">' + "".join(f"<div><dt>{esc(k)}</dt><dd>{fact_value(k, v)}</dd></div>" for k, v in r["facts"]) + "</dl>"
         lead = ""
         if r["lead"]:
             alt = f"Cover of {r['title']}" if s["slug"] == "books" else ""
