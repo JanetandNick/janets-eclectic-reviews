@@ -15,7 +15,7 @@ Read this first in every session. Update it whenever something here changes, and
 - Hosting: IONOS Deploy Now. Every push to `main` is published automatically by the workflows in `.github/workflows/` (written by IONOS; do not edit them). The whole repository root is what gets served.
 - After pushing, check the run with `gh run list -R JanetandNick/janets-eclectic-reviews -L 5`. On the very first publish GitHub held the "Deploy to IONOS" run as "action required" until Nick approved it on the Actions page. If a run shows `action_required`, ask Nick to approve it there.
 - IONOS temporary address (works even if the domain misbehaves): https://home-5022095613.app-ionos.space
-- Nothing goes on `main` without Nick or Janet saying so. Show a preview first (screenshots or an HTML file).
+- New work happens directly on `main` (the old `design-drafts` branch is merged and no longer needed). Nothing goes on `main` without Nick or Janet saying so. Show a preview first (screenshots or an HTML file).
 
 ## How the site is built
 
@@ -92,11 +92,9 @@ Never rename the folder of a published review: its address is what search engine
 
 ## Open items
 
-- [ ] Nick chose the "evening" look on 10 Dec 2026. Work continues on branch `design-drafts`; `main` still shows a "Returning soon" page until Nick says to go live.
 - [ ] Nick to supply the photo of Janet at her laptop for the top of the home page. Save it (prepared as for review photos) as `_source/images/janet.jpg`; `portrait` in `site.json` already points at it. The frame is an arch, 4:5 upright, so a wide photo gets cropped at the sides: check the crop with Nick, and change the frame shape in `theme-evening.css` (`.portrait`) if it does not suit.
 - [ ] The IONOS project is on the 50 MB "Starter" package; Nick bought the 1 GB "Static" package. It needs moving before many photos are added (project settings, or ask IONOS support). Keep an eye on the size of the published site.
 - [ ] Nick to find the backup of the old site so old book reviews can be brought across.
-- [ ] Confirm the domain loads with a valid certificate (it was still settling on 10 Dec 2026).
 - [ ] TEST MODE IS ON (`"testing": true` in `site.json`, set 10 Dec 2026 at Nick's request): the live site shows the invented sample reviews and the placeholder portrait, with a banner, a noindex tag and a robots.txt that blocks search engines. Before the real launch: remove the `testing` line, rebuild, and check that no sample pages remain and robots.txt allows indexing again.
 - [ ] It is a Christmas surprise: do not announce or link the site anywhere before Nick says so.
 
@@ -107,3 +105,4 @@ Never rename the folder of a published review: its address is what search engine
 - 2026-12-10: Nick chose the "evening" look. Added a place for Janet's photo at the top of the home page (placeholder shown in previews only).
 - 2026-12-10: At Nick's request: every summary shows a small square version of the review's main picture (`thumb.jpg`, made by the build; reviews with no picture get a tile with the section's initial); the home page has no small title at the top; its menu and search sit under the title block, above "Latest reviews".
 - 2026-12-10: Nick asked to try the site for real with dummy content. Evening look published to `main` in test mode.
+- 2026-12-10: Live site checked in a browser: domain and certificate work, search works, `_source` is hidden. Nick is happy with the look. Next expected work: Janet's photo, the old backup, then real reviews from Boxing Day onwards.
