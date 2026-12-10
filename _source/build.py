@@ -237,8 +237,13 @@ def build(site, reviews, out):
             + (f'<ul class="tile-subs">{subs}</ul>' if subs else "")
             + "</li>"
         )
+    portrait = ""
+    pic = site.get("_portrait")
+    if pic:
+        write("assets/" + pic.name, pic.read_bytes())
+        portrait = f'<figure class="portrait"><img src="/assets/{esc(pic.name)}" alt="{esc(site.get("portrait", {}).get("alt", ""))}"></figure>'
     home = f"""<div class="wrap">
-<section class="intro"><h1>{esc(site['name'])}</h1><p class="tagline">{esc(site['tagline'])}</p></section>
+<section class="intro{' has-portrait' if portrait else ''}">{portrait}<div class="intro-text"><h1>{esc(site['name'])}</h1><p class="tagline">{esc(site['tagline'])}</p></div></section>
 <section class="recent" aria-labelledby="recent-h"><h2 id="recent-h">Latest reviews</h2>
 {items(reviews[: site['recent_count']])}
 </section>
@@ -379,6 +384,13 @@ def main():
         if r["url"] in seen:
             sys.exit(f"Two reviews share the address {r['url']}")
         seen[r["url"]] = 1
+    # the picture at the top of the home page (site.json "portrait"); previews fall back to a placeholder
+    site["_portrait"] = None
+    want = site.get("portrait", {}).get("file")
+    if want and (SRC / "images" / want).is_file():
+        site["_portrait"] = SRC / "images" / want
+    elif a.samples:
+        site["_portrait"] = SRC / "sample-reviews" / "portrait-placeholder.jpg"
     site["_year"] = dt.date.today().year
     site["_stamp"] = dt.datetime.now().strftime("%Y%m%d%H%M")
     out = Path(a.out).resolve()

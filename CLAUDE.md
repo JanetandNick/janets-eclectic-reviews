@@ -78,7 +78,8 @@ Never rename the folder of a published review: its address is what search engine
 
 - Sections: edit `sections` in `site.json` and move the review folders to match. If a section's address changes, add redirects in `.htaccess`. The "patchwork" theme gives each section a colour by its slug (top of `theme-patchwork.css`); add one for any new section.
 - Number of reviews on the home page: `recent_count` in `site.json`.
-- Look: `theme` in `site.json` (`quiet`, `patchwork` or `evening`).
+- Look: `theme` in `site.json` (`quiet`, `patchwork` or `evening`). Colours, typefaces and spacing for a look are the variables at the top of its theme file.
+- Home page picture: `portrait` in `site.json` names a file in `_source/images/`. If the file is missing the home page simply has no picture.
 - Search covers title, subtitle, section and the full text of every review. It runs in the visitor's browser from `/search-index.json`, which the build writes.
 - Search engines: every page has a title, description and canonical address; reviews carry Review structured data; `sitemap.xml` and `robots.txt` are rebuilt each time.
 
@@ -91,7 +92,8 @@ Never rename the folder of a published review: its address is what search engine
 
 ## Open items
 
-- [ ] Nick to choose a look from the three drafts sent on 10 Dec 2026 (branch `design-drafts`). Until then `main` shows a "Returning soon" page.
+- [ ] Nick chose the "evening" look on 10 Dec 2026. Work continues on branch `design-drafts`; `main` still shows a "Returning soon" page until Nick says to go live.
+- [ ] Nick to supply the photo of Janet at her laptop for the top of the home page. Save it (prepared as for review photos) as `_source/images/janet.jpg`; `portrait` in `site.json` already points at it. The frame is an arch, 4:5 upright, so a wide photo gets cropped at the sides: check the crop with Nick, and change the frame shape in `theme-evening.css` (`.portrait`) if it does not suit.
 - [ ] The IONOS project is on the 50 MB "Starter" package; Nick bought the 1 GB "Static" package. It needs moving before many photos are added (project settings, or ask IONOS support). Keep an eye on the size of the published site.
 - [ ] Nick to find the backup of the old site so old book reviews can be brought across.
 - [ ] Confirm the domain loads with a valid certificate (it was still settling on 10 Dec 2026).
@@ -101,3 +103,4 @@ Never rename the folder of a published review: its address is what search engine
 
 - 2026-12-10: IONOS Deploy Now ordered and linked to GitHub; domain connected; "Returning soon" page live on `main`.
 - 2026-12-10: Site generator, search, sections and three draft looks built on branch `design-drafts`. Sections as Nick specified: Books (Fiction, Non-fiction); Restaurants (UK, Europe, Other); Hotels (UK, Abroad); Places (UK, Abroad); Other.
+- 2026-12-10: Nick chose the "evening" look. Added a place for Janet's photo at the top of the home page (placeholder shown in previews only).

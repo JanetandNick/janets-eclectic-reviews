@@ -36,6 +36,10 @@ ol, ul { margin: 0; }
   .search-form input { width: auto; }
 }
 
+/* picture at the top of the home page */
+.portrait { margin: 0 auto; max-width: 24rem; }
+.portrait img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
 /* lists of reviews */
 .items, .tiles, .tile-subs, .subnav { list-style: none; padding: 0; }
 .item-title a { text-decoration: none; }
