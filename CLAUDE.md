@@ -101,9 +101,9 @@ Never rename the folder of a published review: its address is what search engine
 
 Nick's folder `F:\New documents\Book reviews` on his computer (ask for folder access) holds:
 
-- `Reviews 2026/Book Reviews 2026.odt`: imported 10 Dec 2026 with `_source/tools/import_books_2026.py` (55 reviews: 39 fiction, 16 non-fiction). Its `FIXES` list records every typo corrected.
-- `Reviews 2026/Various Reviews2026.odt` (restaurants, cafes, hotels): imported 10 Dec 2026 with `_source/tools/import_various_2026.py` (45 reviews: 37 in Restaurants UK, 8 in Hotels UK). No regular layout, so each entry is listed by hand in the script, with its `FIXES` and `SKIP` lists.
-- `Reviews 2025/`, `Reviews 2024/` (documents, pictures, some saved web pages), eleven `Books 20xx.odt` files (2000 to 2008, pre-2005) and `Old book reviews (desktop)/` (1984 to 1993): NOT yet imported. Layouts differ between documents, so read each one before adapting the importer. Older material needs Nick's approval item by item (see "What this is").
+- `Reviews 2026/Book Reviews 2026.odt` and `Reviews 2025/Book Reviews 2025.odt`: imported 10 Dec 2026 with `python3 _source/tools/import_books.py "<archive folder>" <year>` (2026: 55 reviews; 2025: 62, being 51 fiction and 11 non-fiction). Everything particular to a year (pictures, typo fixes, odd dates, links) is in that script's `YEARS` table.
+- `Reviews 2026/Various Reviews2026.odt` and `Reviews 2025/Various Reviews 2025.odt` (restaurants, cafes, hotels, places): imported 10 Dec 2026 with `python3 _source/tools/import_various.py "<archive folder>" <year>` (2026: 45 reviews; 2025: 84). No regular layout, so each entry is listed by hand in the script's `YEARS` table, with its fixes and the unfinished entries left out (`skip`).
+- `Reviews 2024/` (documents, pictures, some saved web pages), eleven `Books 20xx.odt` files (2000 to 2008, pre-2005) and `Old book reviews (desktop)/` (1984 to 1993): NOT yet imported. Layouts differ between documents, so read each one before adding a year to the importers. Older material needs Nick's approval item by item (see "What this is").
 - Each document is a year's numbered reading list: title, author, year on one line; an optional series or subtitle line; "Recommendation:" (how Janet came to the book); the review; the date read. The date read is the review's `date`.
 
 Decisions made for the 2026 import (Nick to confirm):
@@ -122,6 +122,17 @@ Decisions made for the 2026 "Various" import (Nick to confirm):
 - "$3.50" in the Greek Gourmet review was changed to "£3.50". The telephone and opening-hours line for Bizzarro was dropped (it goes out of date).
 - No pictures in this document; all show the initial tile.
 - Several reviews are frank about named businesses (for example the Holiday Inn room and the Greek Gourmet lunch). They are Janet's honest account and are published as written; Nick has been told.
+
+Decisions made for the 2025 imports (Nick to confirm):
+
+- Books left out (title only): The Crow Trap, Prince Caspian, The Silver Chair, The Last Battle, The Vows of Silence, The Hippopotamus Pool; non-fiction Animal Vegetable Miracle, Vet at the End of the World, The Siege, Sarn Helen, Listening to the Music of the Soul.
+- "Various" left out as unfinished (16): BrasilPorto shop; Chi Noodle (menu notes, and since closed); Giovanni's in Park Place (has "xxxx"); Bijou holiday cottage, Bude (a photo but no text); The Falgate Inn; The Mill Race; Langstone Cliff Hotel; Saloio; Cafe de Canola, Zaytuna and Nau & Porto in Hamburg; Actons Hotel, Kinsale; Venice Ristorante, Galway; Hilton Belfast; Creebridge House Hotel; Mythos.
+- Filing: Republic of Ireland and Hamburg go under Restaurants Europe / Hotels Abroad; Belfast under UK. Reedham Ferry is the first entry in Places (UK). Marlene's Chocolate Haven is under Other. Pubs with rooms where Janet describes the stay are under Hotels.
+- Two places are reviewed in both years (Cote at St Katharine's Dock; Found Restaurant). The 2025 pages have "-2025" on the end of their addresses.
+- Many 2025 entries have no date in the document (the Broads trip, much of the Ireland trip). They show a month only ("March 2025", "October 2025") and are ordered by their position in the document. Leicester Hilton shows no date. "The Hope & Anchor" has no town in the document.
+- Dates as Janet wrote them even where the trip order looks odd (Broadhaven Bay Hotel "26th September"; Alcock & Brown "29th September?" shown as "September 2025").
+- Names corrected: "The Curse of the Pharaohs", "Walsgrave Triangle", "Kennet & Avon". Her footnote star linking the Butler Arms dinner to lunch at Golden's of Kells became a link.
+- Covers that were filed in the 2025 pictures folder but belong to 2026 reviews (In Too Deep, The Girl in the Cellar, Shrink Solves Murder) were added to those. The Holy Ground picture is Janet's exhibition photograph.
 
 ## Open items
 
@@ -142,3 +153,4 @@ Decisions made for the 2026 "Various" import (Nick to confirm):
 - 2026-12-10: Live site checked in a browser: domain and certificate work, search works, `_source` is hidden. Nick is happy with the look. Next expected work: Janet's photo, the old backup, then real reviews from Boxing Day onwards.
 - 2026-12-10: Imported Janet's 2026 book reviews (55) from Nick's archive folder and published them in test mode. Review pages gained a details list (author, published, series, recommendation) and a cover picture; thumbnails now keep the picture's shape.
 - 2026-12-10: Imported the 2026 restaurant, cafe and hotel reviews (45) and published them in test mode. Review pages can now show "Where" and "Website".
+- 2026-12-10: Imported 2025: 62 book reviews and 84 restaurant, hotel and other reviews (first entries in Europe, Abroad, Places and Other). Importers now take a year. 246 reviews live, still in test mode.

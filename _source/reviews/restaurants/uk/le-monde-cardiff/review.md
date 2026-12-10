@@ -1,7 +1,7 @@
 ---
 title: Le Monde, Cardiff
-where: Cardiff CF10 1FE
 tagline: Fish Bar & grill by Martinez
+where: Cardiff CF10 1FE
 date: 2026-09-04
 date_label: 1–6 September 2026
 source: Various Reviews2026.odt, paragraph 275
