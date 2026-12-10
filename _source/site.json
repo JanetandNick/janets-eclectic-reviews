@@ -1,0 +1,27 @@
+{
+  "name": "Janet's Eclectic Reviews",
+  "tagline": "Books, restaurants, hotels and places, as Janet found them.",
+  "url": "https://janetseclecticreviews.org.uk",
+  "theme": "quiet",
+  "recent_count": 5,
+  "sections": [
+    {"slug": "books", "name": "Books", "subs": [
+      {"slug": "fiction", "name": "Fiction"},
+      {"slug": "non-fiction", "name": "Non-fiction"}
+    ]},
+    {"slug": "restaurants", "name": "Restaurants", "subs": [
+      {"slug": "uk", "name": "UK"},
+      {"slug": "europe", "name": "Europe"},
+      {"slug": "other", "name": "Other"}
+    ]},
+    {"slug": "hotels", "name": "Hotels", "subs": [
+      {"slug": "uk", "name": "UK"},
+      {"slug": "abroad", "name": "Abroad"}
+    ]},
+    {"slug": "places", "name": "Places", "subs": [
+      {"slug": "uk", "name": "UK"},
+      {"slug": "abroad", "name": "Abroad"}
+    ]},
+    {"slug": "other", "name": "Other", "subs": []}
+  ]
+}

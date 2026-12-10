@@ -1,0 +1,392 @@
+#!/usr/bin/env python3
+"""Builds Janet's Eclectic Reviews from the files in _source/.
+
+Usage (from the repository root):
+    python3 _source/build.py                 # build the live site into the repo root
+    python3 _source/build.py --out /tmp/x    # build somewhere else (for previews)
+    python3 _source/build.py --theme evening # override the theme in site.json
+    python3 _source/build.py --samples --out /tmp/x   # placeholder reviews, previews only
+
+Needs: Python 3 and the 'markdown' package (pip install markdown).
+See CLAUDE.md in the repository root for how everything fits together.
+"""
+import argparse
+import datetime as dt
+import html
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import markdown
+
+SRC = Path(__file__).resolve().parent
+ROOT = SRC.parent
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
+MANIFEST = ".generated.json"
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def slugify(text):
+    text = text.lower().replace("&", " and ").replace("'", "").replace("’", "")
+    return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
+
+
+def long_date(d):
+    return f"{d.day} {d.strftime('%B %Y')}"
+
+
+def plain(html_text):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", html_text))).strip()
+
+
+def auto_summary(text, limit=170):
+    """First sentence or two of the review, kept under the limit."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    ends = [m.end() for m in re.finditer(r"[.!?](?=\s)", cut)]
+    if ends and ends[-1] > 60:
+        return cut[: ends[-1]]
+    return cut.rsplit(" ", 1)[0].rstrip(".,;:!? ") + "\u2026"
+
+
+# ---------- loading ----------
+
+def parse_review(path, section, sub):
+    raw = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", raw, re.S)
+    if not m:
+        sys.exit(f"{path}: missing the '---' header block")
+    meta = {}
+    for line in m.group(1).splitlines():
+        if line.strip() and ":" in line:
+            k, v = line.split(":", 1)
+            meta[k.strip().lower()] = v.strip()
+    for need in ("title", "date"):
+        if need not in meta:
+            sys.exit(f"{path}: header needs a '{need}:' line")
+    body = markdown.markdown(m.group(2), extensions=["smarty", "sane_lists"])
+    # a paragraph holding only an image becomes a captioned figure
+    body = re.sub(
+        r'<p><img alt="([^"]*)" src="([^"]+)"\s*/?></p>',
+        lambda g: '<figure><img src="%s" alt="%s" loading="lazy">%s</figure>'
+        % (g.group(2), g.group(1), f"<figcaption>{g.group(1)}</figcaption>" if g.group(1) else ""),
+        body,
+    )
+    text = plain(body)
+    summary = meta.get("summary") or auto_summary(plain(re.sub(r"<figure>.*?</figure>|<h[1-6]>.*?</h[1-6]>", " ", body, flags=re.S)))
+    folder = path.parent
+    images = sorted(p.name for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXT)
+    cover = meta.get("cover") or (images[0] if images else None)
+    rating = None
+    if meta.get("rating"):
+        rating = max(0, min(5, int(float(meta["rating"]))))
+    slug = folder.name
+    parts = [section["slug"]] + ([sub["slug"]] if sub else []) + [slug]
+    return {
+        "title": meta["title"],
+        "subtitle": meta.get("subtitle", ""),
+        "date": dt.date.fromisoformat(meta["date"]),
+        "rating": rating,
+        "summary": summary,
+        "body": body,
+        "text": text,
+        "images": images,
+        "cover": cover,
+        "folder": folder,
+        "section": section,
+        "sub": sub,
+        "url": "/" + "/".join(parts) + "/",
+    }
+
+
+def load(site, base):
+    reviews = []
+    known = set()
+    for section in site["sections"]:
+        homes = [(sub, base / section["slug"] / sub["slug"]) for sub in section["subs"]] or [(None, base / section["slug"])]
+        for sub, home in homes:
+            known.add(home)
+            if not home.is_dir():
+                continue
+            for folder in sorted(home.iterdir()):
+                f = folder / "review.md"
+                if f.is_file():
+                    if folder.name != slugify(folder.name):
+                        sys.exit(f"{folder}: folder name must be lower-case words joined by hyphens")
+                    reviews.append(parse_review(f, section, sub))
+    # catch reviews filed somewhere site.json does not know about
+    for f in base.rglob("review.md"):
+        if f.parent.parent not in known:
+            sys.exit(f"{f}: not inside a section listed in site.json")
+    reviews.sort(key=lambda r: (r["date"], r["title"]), reverse=True)
+    return reviews
+
+
+# ---------- HTML pieces ----------
+
+def stars(n):
+    if n is None:
+        return ""
+    return f'<span class="rating" role="img" aria-label="{n} out of 5">{"★" * n}{"☆" * (5 - n)}</span>'
+
+
+def where(r):
+    return r["section"]["name"] + (", " + r["sub"]["name"] if r["sub"] else "")
+
+
+def where_url(r):
+    return "/" + r["section"]["slug"] + "/" + (r["sub"]["slug"] + "/" if r["sub"] else "")
+
+
+def item(r, level="h3", show_where=True):
+    thumb = ""
+    if r["cover"]:
+        thumb = f'<a class="item-thumb" href="{r["url"]}" tabindex="-1" aria-hidden="true"><img src="{r["url"]}{esc(r["cover"])}" alt="" loading="lazy"></a>'
+    sub = f'<p class="item-sub">{esc(r["subtitle"])}</p>' if r["subtitle"] else ""
+    sec = f'<a class="item-section" href="{where_url(r)}">{esc(where(r))}</a>' if show_where else ""
+    return (
+        f'<li class="item sec-{r["section"]["slug"]}{" has-thumb" if thumb else ""}">'
+        f'<time class="item-date" datetime="{r["date"].isoformat()}">{long_date(r["date"])}</time>'
+        f'<div class="item-body"><{level} class="item-title"><a href="{r["url"]}">{esc(r["title"])}</a></{level}>'
+        f"{sub}{sec}{stars(r['rating'])}"
+        f'<p class="item-summary">{esc(r["summary"])}</p></div>{thumb}</li>'
+    )
+
+
+def items(reviews, level="h3", show_where=True, empty="No reviews here yet."):
+    if not reviews:
+        return f'<p class="empty">{empty}</p>'
+    return '<ol class="items">' + "".join(item(r, level, show_where) for r in reviews) + "</ol>"
+
+
+def count(n):
+    return f"{n} review{'' if n == 1 else 's'}"
+
+
+def page(site, *, title, description, path, body, body_class, current=None, extra_head="", scripts=""):
+    full_title = site["name"] if path == "/" else f"{title} | {site['name']}"
+    nav = "".join(
+        f'<li><a href="/{s["slug"]}/"{" aria-current=\"page\"" if current == s["slug"] else ""}>{esc(s["name"])}</a></li>'
+        for s in site["sections"]
+    )
+    return f"""<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(full_title)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{site['url']}{path}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{site['url']}{path}">
+<meta property="og:site_name" content="{esc(site['name'])}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{extra_head}<link rel="stylesheet" href="/assets/style.css?v={site['_stamp']}">
+</head>
+<body class="{body_class} theme-{site['theme']}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap">
+<a class="site-name" href="/">{esc(site['name'])}</a>
+<nav aria-label="Sections"><ul class="nav">{nav}</ul></nav>
+<form class="search-form" action="/search/" role="search">
+<label class="vh" for="q">Search reviews</label>
+<input id="q" name="q" type="search" placeholder="Search reviews" autocomplete="off">
+<button type="submit">Search</button>
+</form>
+</div></header>
+<main id="main">
+{body}
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>&copy; {site['_year']} {esc(site['name'])}</p>
+</div></footer>
+{scripts}</body>
+</html>
+"""
+
+
+# ---------- pages ----------
+
+def build(site, reviews, out):
+    written = []
+
+    def write(rel, content):
+        dest = out / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if isinstance(content, bytes):
+            dest.write_bytes(content)
+        else:
+            dest.write_text(content, encoding="utf-8")
+        written.append(rel)
+
+    # home
+    tiles = ""
+    for s in site["sections"]:
+        n = sum(1 for r in reviews if r["section"] is s)
+        subs = "".join(f'<li><a href="/{s["slug"]}/{b["slug"]}/">{esc(b["name"])}</a></li>' for b in s["subs"])
+        tiles += (
+            f'<li class="tile sec-{s["slug"]}"><a class="tile-name" href="/{s["slug"]}/">{esc(s["name"])}</a>'
+            f'<span class="tile-count">{count(n)}</span>'
+            + (f'<ul class="tile-subs">{subs}</ul>' if subs else "")
+            + "</li>"
+        )
+    home = f"""<div class="wrap">
+<section class="intro"><h1>{esc(site['name'])}</h1><p class="tagline">{esc(site['tagline'])}</p></section>
+<section class="recent" aria-labelledby="recent-h"><h2 id="recent-h">Latest reviews</h2>
+{items(reviews[: site['recent_count']])}
+</section>
+<section class="browse" aria-labelledby="browse-h"><h2 id="browse-h">All sections</h2>
+<ul class="tiles">{tiles}</ul>
+</section>
+</div>"""
+    write("index.html", page(site, title=site["name"], description=site["tagline"], path="/", body=home, body_class="page-home"))
+
+    # sections and sub-sections
+    for s in site["sections"]:
+        mine = [r for r in reviews if r["section"] is s]
+        subnav = ""
+        if s["subs"]:
+            subnav = '<ul class="subnav">' + "".join(
+                f'<li><a href="/{s["slug"]}/{b["slug"]}/">{esc(b["name"])}</a> <span class="subnav-count">{sum(1 for r in mine if r["sub"] is b)}</span></li>'
+                for b in s["subs"]
+            ) + "</ul>"
+        body = f"""<div class="wrap sec-{s['slug']}">
+<header class="list-head"><h1>{esc(s['name'])}</h1><p class="list-count">{count(len(mine))}</p>{subnav}</header>
+{items(mine, "h2", show_where=bool(s['subs']))}
+</div>"""
+        write(f"{s['slug']}/index.html", page(site, title=s["name"], description=f"{s['name']} reviewed by Janet.", path=f"/{s['slug']}/", body=body, body_class="page-list", current=s["slug"]))
+        for b in s["subs"]:
+            theirs = [r for r in mine if r["sub"] is b]
+            t = f"{s['name']}: {b['name']}"
+            body = f"""<div class="wrap sec-{s['slug']}">
+<header class="list-head"><nav class="crumbs" aria-label="Breadcrumb"><a href="/{s['slug']}/">{esc(s['name'])}</a></nav>
+<h1>{esc(b['name'])}</h1><p class="list-count">{count(len(theirs))}</p></header>
+{items(theirs, "h2", show_where=False)}
+</div>"""
+            write(f"{s['slug']}/{b['slug']}/index.html", page(site, title=t, description=f"{t} reviewed by Janet.", path=f"/{s['slug']}/{b['slug']}/", body=body, body_class="page-list", current=s["slug"]))
+
+    # reviews
+    for r in reviews:
+        s, b = r["section"], r["sub"]
+        crumbs = f'<a href="/{s["slug"]}/">{esc(s["name"])}</a>' + (f' <span aria-hidden="true">/</span> <a href="{where_url(r)}">{esc(b["name"])}</a>' if b else "")
+        siblings = [x for x in reviews if x is not r and x["section"] is s and x["sub"] is b][:4]
+        more = ""
+        if siblings:
+            more = f'<aside class="more"><h2>More in {esc(where(r))}</h2>{items(siblings, "h3", show_where=False)}</aside>'
+        ld = {
+            "@context": "https://schema.org", "@type": "Review", "name": r["title"],
+            "datePublished": r["date"].isoformat(), "author": {"@type": "Person", "name": "Janet"},
+            "itemReviewed": {"@type": "Book" if s["slug"] == "books" else "Restaurant" if s["slug"] == "restaurants" else "Hotel" if s["slug"] == "hotels" else "Place" if s["slug"] == "places" else "Thing", "name": r["title"]},
+            "reviewBody": r["text"][:5000],
+        }
+        if r["rating"] is not None:
+            ld["reviewRating"] = {"@type": "Rating", "ratingValue": r["rating"], "bestRating": 5}
+        head = '<meta property="og:type" content="article">\n'
+        if r["cover"]:
+            head += f'<meta property="og:image" content="{site["url"]}{r["url"]}{esc(r["cover"])}">\n'
+        head += '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
+        sub = f'<p class="review-sub">{esc(r["subtitle"])}</p>' if r["subtitle"] else ""
+        body = f"""<div class="wrap sec-{s['slug']}">
+<article class="review">
+<header class="review-head"><nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>
+<h1>{esc(r['title'])}</h1>{sub}
+<p class="review-meta"><time datetime="{r['date'].isoformat()}">{long_date(r['date'])}</time>{stars(r['rating'])}</p></header>
+<div class="prose">{r['body']}</div>
+</article>
+{more}
+</div>"""
+        rel = r["url"].strip("/")
+        write(f"{rel}/index.html", page(site, title=r["title"], description=r["summary"], path=r["url"], body=body, body_class="page-review", current=s["slug"], extra_head=head))
+        for name in r["images"]:
+            write(f"{rel}/{name}", (r["folder"] / name).read_bytes())
+
+    # search
+    index = [{"t": r["title"], "s": r["subtitle"], "w": where(r), "u": r["url"], "d": long_date(r["date"]), "m": r["summary"], "r": r["rating"], "c": r["section"]["slug"], "x": r["text"].lower()} for r in reviews]
+    write("search-index.json", json.dumps(index, ensure_ascii=False, separators=(",", ":")))
+    body = """<div class="wrap">
+<header class="list-head"><h1>Search</h1>
+<form class="search-form search-big" action="/search/" role="search">
+<label class="vh" for="q2">Search reviews</label>
+<input id="q2" name="q" type="search" placeholder="A title, an author, a town…" autocomplete="off">
+<button type="submit">Search</button></form>
+<p class="list-count" id="search-status" role="status">Type a word or two to search every review.</p></header>
+<div id="search-results"></div>
+<noscript><p class="empty">Search needs JavaScript switched on in your browser. You can still browse by section using the links at the top.</p></noscript>
+</div>"""
+    write("search/index.html", page(site, title="Search", description=f"Search every review on {site['name']}.", path="/search/", body=body, body_class="page-search", scripts=f'<script src="/assets/search.js?v={site["_stamp"]}"></script>\n'))
+
+    # 404
+    body = """<div class="wrap"><header class="list-head"><h1>That page isn’t here</h1>
+<p>The address may have changed. Try a search, or pick a section from the links at the top.</p></header></div>"""
+    write("404.html", page(site, title="Page not found", description="Page not found.", path="/404.html", body=body, body_class="page-list"))
+
+    # assets
+    css = (SRC / "css" / "base.css").read_text(encoding="utf-8") + "\n" + (SRC / "css" / f"theme-{site['theme']}.css").read_text(encoding="utf-8")
+    write("assets/style.css", css)
+    write("assets/search.js", (SRC / "search.js").read_text(encoding="utf-8"))
+    for f in sorted((SRC / "fonts" / site["theme"]).iterdir()):
+        write(f"assets/fonts/{f.name}", f.read_bytes())
+
+    write("favicon.svg", (SRC / "favicon.svg").read_text(encoding="utf-8"))
+
+    # sitemap and robots
+    urls = ["/"] + [f"/{s['slug']}/" for s in site["sections"]] + [f"/{s['slug']}/{b['slug']}/" for s in site["sections"] for b in s["subs"]]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    sm += "".join(f"<url><loc>{site['url']}{u}</loc></url>\n" for u in urls)
+    sm += "".join(f"<url><loc>{site['url']}{r['url']}</loc><lastmod>{r['date'].isoformat()}</lastmod></url>\n" for r in reviews)
+    write("sitemap.xml", sm + "</urlset>\n")
+    write("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /_source/\n\nSitemap: {site['url']}/sitemap.xml\n")
+    return written
+
+
+def clean(out, keep):
+    """Remove files the previous build wrote that this build did not."""
+    mf = out / MANIFEST
+    old = json.loads(mf.read_text()) if mf.is_file() else []
+    for rel in old:
+        if rel not in keep:
+            p = out / rel
+            if p.is_file():
+                p.unlink()
+                d = p.parent
+                while d != out and not any(d.iterdir()):
+                    d.rmdir()
+                    d = d.parent
+    mf.write_text(json.dumps(sorted(keep), indent=0))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=str(ROOT))
+    ap.add_argument("--theme")
+    ap.add_argument("--samples", action="store_true", help="use _source/sample-reviews (placeholder content for design previews)")
+    a = ap.parse_args()
+    site = json.loads((SRC / "site.json").read_text(encoding="utf-8"))
+    if a.theme:
+        site["theme"] = a.theme
+    if a.samples and Path(a.out).resolve() == ROOT:
+        sys.exit("--samples is for previews only: give --out a folder outside the site")
+    reviews = load(site, SRC / ("sample-reviews" if a.samples else "reviews"))
+    seen = {}
+    for r in reviews:
+        if r["url"] in seen:
+            sys.exit(f"Two reviews share the address {r['url']}")
+        seen[r["url"]] = 1
+    site["_year"] = dt.date.today().year
+    site["_stamp"] = dt.datetime.now().strftime("%Y%m%d%H%M")
+    out = Path(a.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    written = build(site, reviews, out)
+    clean(out, set(written))
+    print(f"Built {len(reviews)} reviews, {len(written)} files, theme '{site['theme']}', into {out}")
+
+
+if __name__ == "__main__":
+    main()

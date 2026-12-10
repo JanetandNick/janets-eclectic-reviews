@@ -1,0 +1,6 @@
+# Janet's Eclectic Reviews. Keep this file simple: a mistake here can take the whole site down.
+ErrorDocument 404 /404.html
+# Working files and notes are not part of the public site
+RedirectMatch 404 ^/_source(/|$)
+RedirectMatch 404 ^/(CLAUDE|README)\.md$
+RedirectMatch 404 ^/\.generated\.json$

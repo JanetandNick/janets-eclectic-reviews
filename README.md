@@ -1,2 +1,3 @@
 # janets-eclectic-reviews
-Janet's website
+
+The website janetseclecticreviews.org.uk. See CLAUDE.md for how it works.
