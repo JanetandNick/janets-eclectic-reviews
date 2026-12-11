@@ -1,5 +1,6 @@
 ---
-title: Yaks & Yetis
+title: Yaks & Yetis, Ross-on-Wye
+where: Ross-on-Wye
 date: 2024-02-06
 source: Various reviews.odt, paragraph 144
 ---

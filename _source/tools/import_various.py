@@ -179,7 +179,7 @@ YEARS = {
     (102, R, "Avellinos, Ross-on-Wye", 1), (108, R, "Hum Ming Garden, Hereford", 1, D(slug="hum-ming-garden-hereford-2024")),
     (114, R, "Burger King, Ross-on-Wye", 1),
     (119, H, "Doubletree by Hilton Coventry", 1, D(slug="doubletree-by-hilton-coventry-2024", date="2024-02-08", label="February 2024", list=True)),
-    (131, H, "Hilton Garden Inn, Doncaster Racecourse", 2), (139, R, "Estabulo, Doncaster", 1), (144, R, "Yaks & Yetis", 0),
+    (131, H, "Hilton Garden Inn, Doncaster Racecourse", 2), (139, R, "Estabulo, Doncaster", 1), (144, R, "Yaks & Yetis, Ross-on-Wye", 0, D(slug="yaks-and-yetis", where="Ross-on-Wye")),
     (149, R, "China Boy Jo, Ross-on-Wye", 1, D(date="2024-02-23", label="17 and 23 February 2024")),
     (157, R, "Ikea Restaurant, Cardiff", 1), (162, R, "La'De Kitchen, Hereford", 2), (174, R, "Two Bridges Tapas, Hereford", 2),
     (184, H, "The Feathers Hotel, Ludlow", 2), (192, R, "The Angel, Ludlow", 2),
