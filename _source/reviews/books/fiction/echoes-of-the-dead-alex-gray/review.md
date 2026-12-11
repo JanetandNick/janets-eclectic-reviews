@@ -1,5 +1,5 @@
 ---
-title: Echoes of the Dead
+title: Echo of the Dead
 author: Alex Gray
 published: 2021
 series: D.S. William Lorimer (19)

@@ -131,7 +131,7 @@ Decisions made for the 2025 imports (Nick to confirm):
 - Two places are reviewed in both years (Cote at St Katharine's Dock; Found Restaurant). The 2025 pages have "-2025" on the end of their addresses.
 - Many 2025 entries have no date in the document (the Broads trip, much of the Ireland trip). They show a month only ("March 2025", "October 2025") and are ordered by their position in the document. Leicester Hilton shows no date. "The Hope & Anchor" has no town in the document.
 - Dates as Janet wrote them even where the trip order looks odd (Broadhaven Bay Hotel "26th September"; Alcock & Brown "29th September?" shown as "September 2025").
-- Names corrected: "The Curse of the Pharaohs", "Walsgrave Triangle", "Kennet & Avon". Her footnote star linking the Butler Arms dinner to lunch at Golden's of Kells became a link.
+- Names corrected: "The Curse of the Pharaohs", "Walsgrave Triangle", "Kennet & Avon"; Alex Gray's "Echo of the Dead" (the document has "Echoes"; corrected 11 Dec 2026 at Nick's request, address unchanged). Her footnote star linking the Butler Arms dinner to lunch at Golden's of Kells became a link.
 - Covers that were filed in the 2025 pictures folder but belong to 2026 reviews (In Too Deep, The Girl in the Cellar, Shrink Solves Murder) were added to those. The Holy Ground picture is Janet's exhibition photograph.
 
 ## Open items
@@ -163,3 +163,4 @@ Decisions made for the 2025 imports (Nick to confirm):
 - 2026-12-11: Added the author (Daniel Kehlmann) to "The Director" on Nick's confirmation.
 - 2026-12-11: Open Library trial: published the `/cover-check/` helper page for Nick to choose covers in his own browser.
 - 2026-12-11: Open Library covers working: 35 chosen by Nick are shown from Open Library's server. Checked all 35 by eye against their titles.
+- 2026-12-11: Corrected the title "Echo of the Dead" (Alex Gray); its address still ends `echoes-of-the-dead-alex-gray`.
