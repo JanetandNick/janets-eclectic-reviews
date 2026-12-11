@@ -76,3 +76,5 @@ ol, ul { margin: 0; }
 .site-footer p { margin: 0; }
 
 .test-banner { margin: 0; padding: .45rem 1rem; text-align: center; font-size: .9rem; background: #F6E3A1; color: #2A2200; }
+
+.lead-pic .credit { font-size: .72rem; margin-top: .35rem; opacity: .75; }

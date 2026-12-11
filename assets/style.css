@@ -77,6 +77,8 @@ ol, ul { margin: 0; }
 
 .test-banner { margin: 0; padding: .45rem 1rem; text-align: center; font-size: .9rem; background: #F6E3A1; color: #2A2200; }
 
+.lead-pic .credit { font-size: .72rem; margin-top: .35rem; opacity: .75; }
+
 /* Theme "evening": aubergine page, gold accent, reviews set out like a menu. */
 @font-face { font-family: "Gloock"; src: url("/assets/fonts/gloock-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Karla"; src: url("/assets/fonts/karla-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }

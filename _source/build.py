@@ -29,6 +29,8 @@ ROOT = SRC.parent
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 MANIFEST = ".generated.json"
 HOME_MENU = "<!--home-menu-->"
+OL_COVER = "https://covers.openlibrary.org/b/id/{id}-{size}.jpg"
+OL_GONE = "this.closest('.item-thumb,.lead-pic').remove()"   # if Open Library ever drops a cover, show nothing
 # optional header lines shown as a details list on the review page (mostly for books)
 FACTS = [("author", "Author"), ("published", "Published"), ("series", "Series"), ("recommendation", "Recommendation"),
          ("where", "Where"), ("website", "Website")]
@@ -146,6 +148,11 @@ def load(site, base):
     for f in base.rglob("review.md"):
         if f.parent.parent not in known:
             sys.exit(f"{f}: not inside a section listed in site.json")
+    # covers shown straight from Open Library (review path -> cover id); a picture in the review's folder wins
+    ol_file = SRC / "covers-openlibrary.json"
+    ol = json.loads(ol_file.read_text()) if ol_file.is_file() else {}
+    for r in reviews:
+        r["cover_ol"] = None if r["cover"] else ol.get(r["url"].strip("/"))
     reviews.sort(key=lambda r: (r["date"], r["title"]), reverse=True)
     return reviews
 
@@ -186,13 +193,15 @@ def where_url(r):
 def item(r, level="h3", show_where=True):
     if r["cover"]:
         thumb = f'<a class="item-thumb" href="{r["url"]}" tabindex="-1" aria-hidden="true"><img src="{r["url"]}thumb.jpg" alt="" loading="lazy"></a>'
+    elif r.get("cover_ol"):
+        thumb = f'<a class="item-thumb" href="{r["url"]}" tabindex="-1" aria-hidden="true"><img src="{OL_COVER.format(id=r["cover_ol"], size="M")}" alt="" loading="lazy" onerror="{OL_GONE}"></a>'
     else:
         # no picture: a small tile with the section's initial keeps lists aligned (themes may hide it)
         thumb = f'<span class="item-thumb item-thumb-empty" aria-hidden="true">{esc(r["section"]["name"][0])}</span>'
     sub = f'<p class="item-sub">{esc(r["subtitle"])}</p>' if r["subtitle"] else ""
     sec = f'<a class="item-section" href="{where_url(r)}">{esc(where(r))}</a>' if show_where else ""
     return (
-        f'<li class="item sec-{r["section"]["slug"]}{" has-thumb" if r["cover"] else ""}">'
+        f'<li class="item sec-{r["section"]["slug"]}{" has-thumb" if r["cover"] or r.get("cover_ol") else ""}">'
         f'<time class="item-date" datetime="{r["date"].isoformat()}">{esc(r["date_text"])}</time>'
         f'<div class="item-body"><{level} class="item-title"><a href="{r["url"]}">{esc(r["title"])}</a></{level}>'
         f"{sub}{sec}{stars(r['rating'])}"
@@ -356,6 +365,10 @@ def build(site, reviews, out):
         if r["lead"]:
             alt = f"Cover of {r['title']}" if s["slug"] == "books" else ""
             lead = f'<figure class="lead-pic"><img src="{esc(r["lead"])}" alt="{esc(alt)}"></figure>'
+        elif r["cover_ol"]:
+            lead = (f'<figure class="lead-pic"><img src="{OL_COVER.format(id=r["cover_ol"], size="L")}" alt="Cover of {esc(r["title"])}" onerror="{OL_GONE}">'
+                    f'<figcaption class="credit">Cover from <a href="https://openlibrary.org" rel="noopener">Open Library</a></figcaption></figure>')
+            head += f'<meta property="og:image" content="{OL_COVER.format(id=r["cover_ol"], size="L")}">\n'
         when = f'<time datetime="{r["date"].isoformat()}">{esc(r["date_text"])}</time>' if r["date_text"] else ""
         body = f"""<div class="wrap sec-{s['slug']}">
 <article class="review">
@@ -406,13 +419,24 @@ def build(site, reviews, out):
     wanted_file = SRC / "tools" / "covers-wanted.json"
     if site.get("testing") and wanted_file.is_file():
         number = {v: int(k) for k, v in json.loads(wanted_file.read_text()).items()}
-        todo = []
+        todo, chosen = [], []
         for r in reviews:
             n = number.get(r["url"].strip("/"))
-            if n and not r["cover"]:
+            if n and not r["cover"] and not r["cover_ol"]:
                 todo.append({"n": n, "title": r["title"], "author": r["author"]})
+            if n and r["cover_ol"]:
+                chosen.append((n, r))
         todo.sort(key=lambda b: b["n"])
         tpl = (SRC / "cover-check.html").read_text(encoding="utf-8")
+        cells = "".join(
+            f'<a class="g" href="{r["url"]}"><img src="{OL_COVER.format(id=r["cover_ol"], size="M")}" alt=""><b>{n}</b> {esc(r["title"])}<small>{esc(r["author"])}</small></a>'
+            for n, r in sorted(chosen, key=lambda x: x[0]))
+        write("cover-check/chosen/index.html", f"""<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Chosen covers</title><style>
+body{{margin:0;padding:1rem;background:#221C35;color:#F3ECDD;font:.85rem/1.3 Arial,sans-serif}} h1{{font:1.4rem Georgia,serif;margin:0 0 .8rem}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(9rem,1fr));gap:1rem}} .g{{color:inherit;text-decoration:none}}
+.g img{{display:block;width:100%;height:13rem;object-fit:contain;background:#2f2847;margin-bottom:.3rem}} .g b{{color:#E6B655}} .g small{{display:block;color:#BDB3CE}}
+</style></head><body><h1>Covers chosen from Open Library ({len(chosen)})</h1><div class="grid">{cells}</div></body></html>""")
         write("cover-check/index.html", tpl.replace("/*BOOKS*/[]", json.dumps(todo, ensure_ascii=False).replace("</", "<\\/")))
 
     # sitemap and robots
