@@ -58,7 +58,8 @@ YEARS = {
     dates={("fiction", 33): ("2026-08-28", "Did not finish, August 2026"), ("fiction", 37): ("2026-09-30", "none"),
            ("non-fiction", 2): ("2026-02-20", "February 2026")},
     tagline={("fiction", 25)},          # fiction entries whose second line is the book's subtitle, not a series
-    override={},
+    # The Director: no author in Janet's document; Nick confirmed Daniel Kehlmann (11 Dec 2026). Its address stays as first published.
+    override={("fiction", 33): {"author": "Daniel Kehlmann", "slug": "the-director"}},
     links=[("The Spy and the Devil (link)", "[The Spy and the Devil](/books/non-fiction/the-spy-and-the-devil-tim-willasey-wilsey/)"),
            ("As in Venezuela (link)", "As in [Venezuela](/books/non-fiction/in-venezuela-michael-palin/)"),
            ('"When the Guilty Cry" (link)', '"[When the Guilty Cry](/books/fiction/when-the-guilty-cry-m-j-lee/)"'),
@@ -221,7 +222,7 @@ def main(folder, year):
                 tagline = e["second"]
             else:
                 series = e["second"]
-        slug = slugify(e["title"] + " " + re.sub(r"\(.*?\)|\"", "", author))
+        slug = ov.get("slug") or slugify(e["title"] + " " + re.sub(r"\(.*?\)|\"", "", author))
         dest = SRC / "reviews" / "books" / e["sub"] / slug
         dest.mkdir(parents=True, exist_ok=True)
         head = [("title", e["title"]), ("author", author), ("published", published), ("series", series), ("tagline", tagline),

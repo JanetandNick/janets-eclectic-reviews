@@ -110,7 +110,7 @@ Decisions made for the 2026 import (Nick to confirm):
 
 - Left out because they have no review text: Telling Tales, Smoke and Murders, Vengeance, Black Eyed Susans, My Name is Lucy Barton, No Sweet Sorrow, The Botanist's Daughter, Pearl, Down Among The Dead Men, The Lemur (one line only), Hot Milk (unnumbered).
 - Names corrected: Mick Herron, Billy Connolly, Georgia O'Keeffe, Camille Pissarro, Ben Macintyre, Elliot Rappaport, Tim Willasey-Wilsey.
-- "The Director" has no author in the document (left blank) and is shown as "Did not finish, August 2026". "Vigil" has no date read (shown with no date; placed at the end of September). "In My Own Time" shows "February 2026".
+- "The Director" has no author in the document; Nick confirmed it is by Daniel Kehlmann and the author was added on 11 Dec 2026 (its address stays `/books/fiction/the-director/`). It is shown as "Did not finish, August 2026". "Vigil" has no date read (shown with no date; placed at the end of September). "In My Own Time" shows "February 2026".
 - "(link)" notes in the text: linked where the other review exists (The Spy and the Devil, In Venezuela). Still to link once earlier years are imported: "Rules of Civility" (in Table for Two) and "When the Guilty Cry" (in What The Shadows Hide).
 - Pictures: only the cover images Janet had saved in `Review Pics` are used (18 of the 55). Unused: the covers for Pearl and The Lemur. Do not fetch covers from Amazon or other shops; a review without a picture gets the initial tile. Janet or Nick can add a picture to the folder at any time.
 
@@ -159,3 +159,4 @@ Decisions made for the 2025 imports (Nick to confirm):
 - 2026-12-11: Added nine covers Nick collected (numbers 1 to 4 and 6 to 10; number 1 straightened and trimmed). Number 5 held back as the wrong volume.
 - 2026-12-11: Added cover number 5 (Canal Walks) at Nick's instruction, although the cover reads "South" and the review is of the Midlands volume.
 - 2026-12-11: Added covers 11 to 20. Nick finds collecting them tedious and asked again whether Claude could fetch them; Claude declined to copy covers from shops and offered to look into a library covers service (Open Library) as a possible alternative.
+- 2026-12-11: Added the author (Daniel Kehlmann) to "The Director" on Nick's confirmation.

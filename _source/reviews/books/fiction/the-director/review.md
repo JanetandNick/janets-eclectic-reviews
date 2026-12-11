@@ -1,5 +1,6 @@
 ---
 title: The Director
+author: Daniel Kehlmann
 recommendation: Brona's Books Blog & Booker prize shortlist
 date: 2026-08-28
 date_label: Did not finish, August 2026
