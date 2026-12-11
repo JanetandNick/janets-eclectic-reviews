@@ -60,6 +60,7 @@ YEARS = {
     tagline={("fiction", 25)},          # fiction entries whose second line is the book's subtitle, not a series
     # The Director: no author in Janet's document; Nick confirmed Daniel Kehlmann (11 Dec 2026). Its address stays as first published.
     override={("fiction", 33): {"author": "Daniel Kehlmann", "slug": "the-director"}},
+    untabbed=("The Director",),         # entry lines that have no tab between title and author
     links=[("The Spy and the Devil (link)", "[The Spy and the Devil](/books/non-fiction/the-spy-and-the-devil-tim-willasey-wilsey/)"),
            ("As in Venezuela (link)", "As in [Venezuela](/books/non-fiction/in-venezuela-michael-palin/)"),
            ('"When the Guilty Cry" (link)', '"[When the Guilty Cry](/books/fiction/when-the-guilty-cry-m-j-lee/)"'),
@@ -99,6 +100,48 @@ YEARS = {
     links=[("(A Breath on Dying Embers Link)", "([A Breath on Dying Embers](/books/fiction/a-breath-on-dying-embers-denzil-meyrick/))"),
            ("Barn Owl book.(link)", "[Barn Owl book](/books/non-fiction/the-book-of-the-barn-owl-sally-coulthard/)."),
            ("[LINK https://www.sallycoulthard.co.uk/books|https://www.sallycoulthard.co.uk/books]", "[sallycoulthard.co.uk/books](https://www.sallycoulthard.co.uk/books)")],
+ ),
+ 2024: dict(
+    doc="Reviews 2024/Book reviews.odt",
+    fixes=[
+        ("(originally1944)", "(originally 1944)"), ("Ann Clevess", "Ann Cleeves"), ("Ann Cleves", "Ann Cleeves"), ("Clare Douglas", "Claire Douglas"),
+        ("Montral Surete", "Montreal Surete"), ("She is contacted to an American", "She is contracted to an American"), ("smashed skelton", "smashed skeleton"),
+        ("connection betwen", "connection between"), ("a re-union school friends", "a re-union of school friends"), ("Vers suspects", "Vera suspects"),
+        ("ofJonathan", "of Jonathan"), ("Andy Carterand", "Andy Carter and"), ("found the the first", "found the first"), ("( 21)", "(21)"),
+        ("( 2013 BLCC)", "(2013 BLCC)"), ("an american lady", "an American lady"), ("new(to me)", "new (to me)"), ("crime part from the period", "crime apart from the period"),
+        ("all the character are", "all the characters are"), ("starts discreetly investigate", "starts to discreetly investigate"), ("Savernake ,", "Savernake,"),
+        ('her"pilgrimages"', 'her "pilgrimages"'), ("LIbrary", "Library"), ("Storyof", "Story of"), ("Pricess of Altai", "Princess of Altai"),
+        ("Meditteranean", "Mediterranean"), ("nonethelsss", "nonetheless"), ("Macchu Picchu", "Machu Picchu"), ("raialism", "racialism"),
+        ("ago, a racial attitudes", "ago, and racial attitudes"), ("( whites, naturally)", "(whites, naturally)"), ("nature though experiencing", "nature through experiencing"),
+        ("how other church cope", "how other churches cope"), ("shady characters A sad story", "shady characters. A sad story"), ("A Serious, but", "A serious, but"),
+        ("Detective Agency ( )", "Detective Agency"), ("black girl, no magic:", "black girl, no magic"), ("rather silly ,", "rather silly,"), ("beginning ,", "beginning,"),
+        ("living there ;", "living there;"),
+        # names of real people, as printed on the covers
+        ("Stephen Cotterell", "Stephen Cottrell"), ("Stanley Spence by", "Stanley Spencer by"), ("Kimberley Macintosh", "Kimberly McIntosh"),
+    ],
+    pics={("fiction", 1): "Reviews 2024/Review Pictures 2024/Shack.jpg", ("fiction", 2): "Reviews 2024/Review Pictures 2024/MurderAfterChristmas.jpg", ("fiction", 3): "Reviews 2024/Review Pictures 2024/CrystalPalace.jpg", ("fiction", 4): "Reviews 2024/Review Pictures 2024/LostDaughter.jpg",
+          ("fiction", 5): "Reviews 2024/Review Pictures 2024/QuestionsForDeadMan.jpg", ("fiction", 6): "Reviews 2024/Review Pictures 2024/BlackWidows.jpg", ("fiction", 7): "Reviews 2024/Review Pictures 2024/Shack.jpg", ("fiction", 8): "Reviews 2024/Review Pictures 2024/ElegyForEddiejpg.jpg",
+          ("fiction", 9): "Reviews 2024/Review Pictures 2024/MaureenFry.jpg", ("fiction", 10): "Reviews 2024/Review Pictures 2024/TheCatch.jpg", ("fiction", 11): "Reviews 2024/Review Pictures 2024/MurderInside.jpg", ("fiction", 12): "Reviews 2024/Review Pictures 2024/HeronsCry.jpg",
+          ("fiction", 13): "Reviews 2024/Review Pictures 2024/NatureOfTheBeast.jpg", ("fiction", 14): "Reviews 2024/Review Pictures 2024/SoShallYouReap.jpg", ("fiction", 15): "Reviews 2024/Review Pictures 2024/ThenSheVanishes.jpg", ("fiction", 16): "Reviews 2024/Review Pictures 2024/DeathAtSeaside.jpg",
+          ("fiction", 17): "Reviews 2024/Review Pictures 2024/MysteryInWhite.jpg", ("fiction", 18): "Reviews 2024/Review Pictures 2024/LadyInTheLake.jpg", ("fiction", 21): "Reviews 2024/Review Pictures 2024/BeautifulMystery.jpg", ("fiction", 22): "Reviews 2024/Review Pictures 2024/RequiemForMezzo.jpeg",
+          ("fiction", 23): "Reviews 2024/Review Pictures 2024/ProdigalSummer.jpg", ("fiction", 24): "Reviews 2024/Review Pictures 2024/mistletoe-and-murder.jpeg", ("fiction", 25): "Reviews 2024/Review Pictures 2024/DoNotDisturb.jpg",
+          ("fiction", 26): ("Reviews 2024/Review Pictures 2024/GreatReckoning.jpg", "trim"), ("fiction", 27): "Reviews 2024/Review Pictures 2024/RattleHisBones.jpg", ("fiction", 28): ("Reviews 2024/Review Pictures 2024/GlassHouses.jpg", "right-half"),
+          ("fiction", 29): "Reviews 2024/Review Pictures 2024/WorldOfProse.jpg", ("fiction", 30): "Reviews 2024/Review Pictures 2024/RaiseElephant.jpg", ("fiction", 31): "Reviews 2024/Review Pictures 2024/TroublesomeTourist.jpg", ("fiction", 33): "Reviews 2024/Review Pictures 2024/BeforeWeSayGoodbye.jpg",
+          ("fiction", 34): "Reviews 2024/Review Pictures 2024/StyxStones.jpg", ("fiction", 37): "Reviews 2024/Review Pictures 2024/Unsheltered.jpg", ("fiction", 38): ("Reviews 2024/Review Pictures 2024/MurderInTheVillage.jpg", "trim"), ("fiction", 42): "Reviews 2024/Review Pictures 2024/DieLaughing.jpg",
+          ("fiction", 43): "Reviews 2024/Review Pictures 2024/ConsequencesOfFear.jpg", ("fiction", 44): "Reviews 2024/Review Pictures 2024/RagingStorm.jpg", ("fiction", 46): "Reviews 2024/Review Pictures 2024/DeadInTheWater.jpg", ("fiction", 50): "Reviews 2024/Review Pictures 2024/TheCanalMurders.jpg",
+          ("fiction", 51): "Reviews 2024/Review Pictures 2024/Showstopper.jpg", ("fiction", 52): "Reviews 2024/Review Pictures 2024/SantKlausMurder.jpg",
+          ("non-fiction", 1): "Reviews 2024/Review Pictures 2024/NonFiction/PrisonDoctorFinal.jpg", ("non-fiction", 2): "Reviews 2024/Review Pictures 2024/NonFiction/EverythingAboutArt.jpg", ("non-fiction", 4): "Reviews 2024/Review Pictures 2024/NonFiction/ChristInWildernss.jpg",
+          ("non-fiction", 5): "Reviews 2024/Review Pictures 2024/NonFiction/NoonereadsTolstoy.jpg", ("non-fiction", 6): "Reviews 2024/Review Pictures 2024/NonFiction/blackgirlnomagic.jpg", ("non-fiction", 7): "Reviews 2024/Review Pictures 2024/NonFiction/YoungNaturalist.jpg",
+          ("non-fiction", 8): ("Reviews 2024/Review Pictures 2024/NonFiction/SteepleChasing.png", "trim-top"), ("non-fiction", 9): "Reviews 2024/Review Pictures 2024/NonFiction/LastWilderness.jpg", ("non-fiction", 12): ("Reviews 2024/Review Pictures 2024/NonFiction/XMarksSpot.jpg", "trim")},
+    dates={("fiction", 1): ("2024-01-07", "January 2024"), ("fiction", 2): ("2024-01-14", "January 2024"), ("fiction", 3): ("2024-01-21", "January 2024"),
+           ("fiction", 4): ("2024-01-28", "January 2024"), ("fiction", 36): ("2024-08-25", "August 2024"), ("fiction", 41): ("2024-10-20", "October 2024"),
+           ("non-fiction", 14): ("2024-12-20", "December 2024")},
+    tagline={("fiction", 39)},
+    skip={("non-fiction", 3)},      # 12 Birds to Save Your Life: only a list of the twelve birds
+    override={("fiction", 7): {"title": "The Shack (second reading)", "slug": "the-shack-william-p-young-second-reading"},
+              ("fiction", 10): {"slug": "the-catch-mick-herron-2024"},     # Janet read and reviewed it again in 2026
+              ("non-fiction", 7): {"rec": "Reputation of author", "second": ""}},
+    links=[("(link to Stephen Cottrell)", "(see [Christ in the Wilderness](/books/non-fiction/christ-in-the-wilderness-stephen-cottrell/))")],
  ),
 }
 FIXES = []
@@ -151,7 +194,7 @@ def main(folder, year):
             cur = None
             continue
         m = re.match(r"^(\d{1,2})(?:[.,]\s*|\s+)(\S.*)$", line)
-        if m and sub and ("\t" in raw or len(line) < 60):
+        if m and sub and ("\t" in raw or re.search(r"\S {3,}\S", raw) or m.group(2).strip() in cfg.get("untabbed", ())):
             head = m.group(2)
             rec = None
             if "Recommendation:" in head:
@@ -174,7 +217,7 @@ def main(folder, year):
         if pd:
             cur["date"], cur["note"] = pd
             continue
-        if re.match(r"^(DNF|Read)?\s*[A-Z][a-z]+ \d{4}$", t) and (cur["sub"], cur["n"]) in DATES:
+        if re.match(r"^(DNF|Read)?\s*[A-Z][a-z]+ \d{4}\.?$", t) and (cur["sub"], cur["n"]) in DATES:
             continue
         if not cur["rec"] and not cur["body"] and len(t) < 70:
             cur["second"] = t
@@ -188,7 +231,10 @@ def main(folder, year):
         if "split_body_at" in ov:          # the review itself is on the title line
             head_text = e["rec"] or e["published"]
             e["body"].insert(0, head_text[head_text.index(ov["split_body_at"]):])
-        for k in ("author", "published", "rec"):
+        if key in cfg.get("skip", ()):
+            report.append(f"SKIPPED (listed in skip): {e['sub']} {e['n']}. {e['title']}")
+            continue
+        for k in ("author", "published", "rec", "title", "second"):
             if k in ov:
                 e[k] = ov[k]
         paras_ = []
@@ -225,11 +271,23 @@ def main(folder, year):
                 series = e["second"]
         slug = ov.get("slug") or slugify(e["title"] + " " + re.sub(r"\(.*?\)|\"", "", author))
         dest = SRC / "reviews" / "books" / e["sub"] / slug
+        src_line = f"source: {Path(cfg['doc']).name},"
+        if (dest / "review.md").is_file() and src_line not in (dest / "review.md").read_text(encoding="utf-8"):
+            sys.exit(f"{dest} already holds a review from another document: give {key} its own slug in 'override'")
         dest.mkdir(parents=True, exist_ok=True)
         head = [("title", e["title"]), ("author", author), ("published", published), ("series", series), ("tagline", tagline),
                 ("recommendation", e["rec"]), ("date", date), ("date_label", label), ("source", f"{Path(cfg['doc']).name}, {e['sub']} no. {e['n']}")]
         if key in PICS:
-            im = ImageOps.exif_transpose(Image.open(folder / PICS[key])).convert("RGB")
+            pic, mode = PICS[key] if isinstance(PICS[key], tuple) else (PICS[key], "")
+            im = ImageOps.exif_transpose(Image.open(folder / pic)).convert("RGB")
+            if mode == "right-half":                 # a saved screenshot showing two covers side by side
+                im = im.crop((im.width // 2, 0, im.width, im.height))
+            if mode == "trim-top":                   # a screenshot with a star rating under the cover
+                im = im.crop((0, 0, im.width, int(im.height * 0.9)))
+            if mode:                                 # cut away the plain white border
+                from PIL import ImageChops
+                box = ImageChops.difference(im, Image.new("RGB", im.size, (255, 255, 255))).point(lambda v: 255 if v > 18 else 0).getbbox()
+                im = im.crop(box) if box else im
             im.thumbnail((1200, 1200), Image.LANCZOS)
             im.save(dest / "cover.jpg", "JPEG", quality=85, optimize=True)
             head.append(("cover", "cover.jpg"))
