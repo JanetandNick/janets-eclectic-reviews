@@ -402,6 +402,19 @@ def build(site, reviews, out):
 
     write("favicon.svg", (SRC / "favicon.svg").read_text(encoding="utf-8"))
 
+    # helper page for Nick while the site is being set up: books without a picture, looked up on Open Library
+    wanted_file = SRC / "tools" / "covers-wanted.json"
+    if site.get("testing") and wanted_file.is_file():
+        number = {v: int(k) for k, v in json.loads(wanted_file.read_text()).items()}
+        todo = []
+        for r in reviews:
+            n = number.get(r["url"].strip("/"))
+            if n and not r["cover"]:
+                todo.append({"n": n, "title": r["title"], "author": r["author"]})
+        todo.sort(key=lambda b: b["n"])
+        tpl = (SRC / "cover-check.html").read_text(encoding="utf-8")
+        write("cover-check/index.html", tpl.replace("/*BOOKS*/[]", json.dumps(todo, ensure_ascii=False).replace("</", "<\\/")))
+
     # sitemap and robots
     urls = ["/"] + [f"/{s['slug']}/" for s in site["sections"]] + [f"/{s['slug']}/{b['slug']}/" for s in site["sections"] for b in s["subs"]]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

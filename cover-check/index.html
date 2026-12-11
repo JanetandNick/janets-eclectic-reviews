@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Cover check | Janet's Eclectic Reviews</title>
+<style>
+  body { margin: 0; padding: 1.5rem clamp(1rem, 4vw, 3rem) 4rem; background: #221C35; color: #F3ECDD; font: 1.05rem/1.5 Arial, sans-serif; }
+  h1 { font: 2.2rem/1.1 Georgia, serif; margin: 0 0 .6rem; }
+  p { max-width: 46rem; margin: 0 0 .8rem; color: #BDB3CE; }
+  a { color: #E6B655; }
+  .book { border-top: 1px solid rgba(243, 236, 221, .24); padding: 1.1rem 0; }
+  .book h2 { font: 1.25rem/1.2 Georgia, serif; margin: 0 0 .7rem; }
+  .book h2 span { color: #E6B655; margin-right: .5rem; }
+  .book h2 small { color: #BDB3CE; font: .95rem Arial, sans-serif; margin-left: .4rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: .8rem; align-items: flex-end; }
+  .choice { width: 8.5rem; padding: .4rem; border: 2px solid transparent; border-radius: 6px; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .choice img { display: block; width: 100%; min-height: 4rem; background: #2f2847; border-radius: 3px; }
+  .choice small { display: block; margin-top: .3rem; color: #BDB3CE; font-size: .8rem; line-height: 1.25; }
+  .choice[aria-pressed="true"] { border-color: #E6B655; background: rgba(230, 182, 85, .12); }
+  .choice.none { width: auto; padding: .5rem .9rem; border-color: rgba(243, 236, 221, .24); align-self: center; }
+  .choice:focus-visible { outline: 3px solid #E6B655; outline-offset: 2px; }
+  .status { color: #BDB3CE; font-style: italic; }
+  #out { width: 100%; max-width: 46rem; height: 9rem; font: .95rem/1.4 Consolas, monospace; background: #17132a; color: #F3ECDD; border: 1px solid rgba(243, 236, 221, .24); border-radius: 6px; padding: .6rem; }
+  button.copy { font: inherit; margin-top: .6rem; padding: .5rem 1.1rem; border-radius: 999px; border: 1px solid #E6B655; background: #E6B655; color: #221C35; cursor: pointer; }
+  .result { position: sticky; bottom: 0; background: #221C35; border-top: 2px solid #E6B655; padding: 1rem 0 0; margin-top: 2rem; }
+</style>
+</head>
+<body>
+<h1>Cover check</h1>
+<p>This page asks <a href="https://openlibrary.org">Open Library</a> for a cover for each book review that has none. For each book, click the cover that is right, or "None of these". The first cover is chosen to start with.</p>
+<p>When you have been through them, press "Copy the list" at the bottom and paste it into the chat with Claude. Your choices are remembered on this computer if you close the page part-way.</p>
+<p class="status" id="progress">Starting…</p>
+<div id="books"></div>
+<div class="result">
+  <p>Your choices (book number = Open Library cover number):</p>
+  <textarea id="out" readonly aria-label="Your choices"></textarea><br>
+  <button class="copy" id="copy" type="button">Copy the list</button> <span class="status" id="copied" role="status"></span>
+</div>
+<script>
+var BOOKS = [{"n": 21, "title": "Bold Lies", "author": "Rachel Lynch"}, {"n": 22, "title": "Camino Ghosts", "author": "John Grisham"}, {"n": 23, "title": "An Inconvenience of Penguins", "author": "Jamie Lafferty"}, {"n": 24, "title": "Last Orders", "author": "Denzil Meyrick"}, {"n": 25, "title": "What The Shadows Hide", "author": "M.J.Lee"}, {"n": 26, "title": "Orbital", "author": "Samantha Harvey"}, {"n": 27, "title": "God's Book", "author": "Andrew Ollerton"}, {"n": 28, "title": "Twas the Nightshift Before Christmas", "author": "Adam Kay"}, {"n": 29, "title": "The Comfort of Ghosts", "author": "Jacqueline Winspear"}, {"n": 30, "title": "Sergeant Cluff Goes Fishing", "author": "Gil North"}, {"n": 31, "title": "The Lock-Up", "author": "John Banville"}, {"n": 32, "title": "In My Own Time", "author": "Richard Dobson"}, {"n": 33, "title": "In Venezuela", "author": "Michael Palin"}, {"n": 34, "title": "The Moth Catcher", "author": "Ann Cleeves"}, {"n": 35, "title": "The Twelve Topsy-Turvy Very Messy Days of Christmas", "author": "James Patterson & Tad Safran"}, {"n": 36, "title": "The Voyage of the Dawn Treader", "author": "C.S. Lewis"}, {"n": 37, "title": "The Horse and His Boy", "author": "C.S. Lewis"}, {"n": 38, "title": "The Magician's Nephew", "author": "C.S. Lewis"}, {"n": 39, "title": "The Lion, The Witch and the Wardrobe", "author": "C.S. Lewis"}, {"n": 40, "title": "Acts of Malice", "author": "Alex Gray"}, {"n": 41, "title": "A Telegram from Le Touquet", "author": "John Bude"}, {"n": 42, "title": "The Cage", "author": "Quintin Jardine"}, {"n": 43, "title": "The Thing Round Your Neck", "author": "Chimamanda Ngozi Adichie"}, {"n": 44, "title": "Theodore Boone: The Scandal", "author": "John Grisham"}, {"n": 45, "title": "Heirs of the Body", "author": "Carola Dunn"}, {"n": 46, "title": "The Night They Vanished", "author": "Vanessa Savage"}, {"n": 47, "title": "A Change of Altitude", "author": "Anita Shreve"}, {"n": 48, "title": "Murder by Matchlight", "author": "E. C. R. Lorac"}, {"n": 49, "title": "The Mummy Case", "author": "Elizabeth Peters"}, {"n": 50, "title": "The Curse of the Pharaohs", "author": "Elizabeth Peters"}, {"n": 51, "title": "The Hedgehog Handbook", "author": "Sally Coulthard"}, {"n": 52, "title": "Echoes of the Dead", "author": "Alex Gray"}, {"n": 53, "title": "Manna from Hades", "author": "Carola Dunn"}, {"n": 54, "title": "A Last Dram Before Midnight", "author": "Denzil Meyrick"}, {"n": 55, "title": "The Handmaid's Tale", "author": "Margaret Atwood"}, {"n": 56, "title": "Undoctored", "author": "Adam Kay"}, {"n": 57, "title": "A Better Man", "author": "Louise Penny"}, {"n": 58, "title": "A Murder of Magpies", "author": "Judith Flanders"}, {"n": 59, "title": "The House by the Lake", "author": "Thomas Harding"}, {"n": 60, "title": "Days Like These", "author": "Brian Bilston"}, {"n": 61, "title": "The Language of Kindness", "author": "Christie Watson"}, {"n": 62, "title": "Death at Wentwater Court", "author": "Carola Dunn"}, {"n": 63, "title": "Holmes, Marple & Poe", "author": "James Patterson & Brian Sitts"}, {"n": 64, "title": "The Book of the Barn Owl", "author": "Sally Coulthard"}, {"n": 65, "title": "Murder Never Misses", "author": "Faith Martin"}, {"n": 66, "title": "Murder of a Lover", "author": "Faith Martin"}, {"n": 67, "title": "The Bone Hacker", "author": "Kathy Reichs"}, {"n": 68, "title": "A Dangerous Place", "author": "Jacqueline Winspear"}, {"n": 69, "title": "The Burgess Boys", "author": "Elizabeth Strout"}, {"n": 70, "title": "The Exchange", "author": "John Grisham"}, {"n": 71, "title": "Murder at Work", "author": "Faith Martin"}, {"n": 72, "title": "Narrow Dog to Carcassonne", "author": "Terry Darlington"}, {"n": 73, "title": "P is for Pilgrim", "author": "Stephen Cottrell"}, {"n": 74, "title": "Inheritance Tracks", "author": "Catherine Aird"}, {"n": 75, "title": "The Glass Room", "author": "Ann Cleeves"}, {"n": 76, "title": "Fire and Bones", "author": "Kathy Reichs"}];
+var KEY = 'jer-cover-check-v1';
+var picks = {};
+try { picks = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { picks = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch (e) {} }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function output() {
+  document.getElementById('out').value = BOOKS.filter(function (b) { return picks[b.n] !== undefined; })
+    .map(function (b) { return b.n + '=' + picks[b.n]; }).join('\n');
+}
+function choose(n, value) {
+  picks[n] = value; save(); output();
+  var row = document.getElementById('book-' + n);
+  Array.prototype.forEach.call(row.querySelectorAll('.choice'), function (el) {
+    el.setAttribute('aria-pressed', String(el.getAttribute('data-value') === String(value)));
+  });
+}
+function cleanAuthor(a) { return String(a || '').replace(/\(.*?\)/g, ' ').replace(/["“”]/g, '').replace(/\s*&\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
+function lookup(b) {
+  var fields = '&fields=key,title,author_name,cover_i,first_publish_year&limit=8';
+  var a = cleanAuthor(b.author);
+  var first = 'https://openlibrary.org/search.json?title=' + encodeURIComponent(b.title) + (a ? '&author=' + encodeURIComponent(a) : '') + fields;
+  var second = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(b.title + ' ' + a) + fields;
+  function covers(data) { return ((data && data.docs) || []).filter(function (d) { return d.cover_i; }); }
+  return fetch(first).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (data) {
+    var found = covers(data);
+    if (found.length) return found;
+    return fetch(second).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(covers);
+  });
+}
+function render(b, docs, error) {
+  var row = document.getElementById('book-' + b.n);
+  var html = '';
+  if (error) html = '<p class="status">Could not ask Open Library (' + esc(error) + '). Reload the page to try again.</p>';
+  else if (!docs.length) html = '<p class="status">Open Library has no cover for this one.</p>';
+  else {
+    var seen = {};
+    docs.forEach(function (d) {
+      if (seen[d.cover_i] || Object.keys(seen).length >= 4) return;
+      seen[d.cover_i] = 1;
+      html += '<button type="button" class="choice" data-value="' + d.cover_i + '" aria-pressed="false">' +
+        '<img loading="lazy" src="https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg" alt="Cover: ' + esc(d.title) + '">' +
+        '<small>' + esc(d.title) + '<br>' + esc((d.author_name || []).slice(0, 2).join(', ')) + (d.first_publish_year ? ' (' + d.first_publish_year + ')' : '') + '</small></button>';
+    });
+    html += '<button type="button" class="choice none" data-value="none" aria-pressed="false">None of these</button>';
+  }
+  row.querySelector('.choices').innerHTML = html;
+  if (error) return;
+  if (!docs.length) { choose(b.n, 'none'); return; }
+  var ids = docs.map(function (d) { return String(d.cover_i); });
+  var keep = picks[b.n] !== undefined && (picks[b.n] === 'none' || ids.indexOf(String(picks[b.n])) !== -1);
+  choose(b.n, keep ? picks[b.n] : docs[0].cover_i);
+}
+document.getElementById('books').innerHTML = BOOKS.map(function (b) {
+  return '<section class="book" id="book-' + b.n + '"><h2><span>' + b.n + '</span>' + esc(b.title) + '<small>' + esc(b.author) + '</small></h2><div class="choices"><p class="status">Waiting…</p></div></section>';
+}).join('');
+document.getElementById('books').addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('.choice') : null;
+  if (!el) return;
+  var v = el.getAttribute('data-value');
+  choose(Number(el.closest('.book').id.replace('book-', '')), v === 'none' ? 'none' : Number(v));
+});
+document.getElementById('copy').addEventListener('click', function () {
+  var box = document.getElementById('out'), note = document.getElementById('copied');
+  function done() { note.textContent = 'Copied. Paste it into the chat.'; }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).then(done, function () { box.select(); note.textContent = 'Select the text and copy it by hand.'; });
+  else { box.select(); try { document.execCommand('copy'); done(); } catch (e) { note.textContent = 'Select the text and copy it by hand.'; } }
+});
+var i = 0, progress = document.getElementById('progress');
+function next() {
+  if (i >= BOOKS.length) { progress.textContent = 'All ' + BOOKS.length + ' books checked.'; return; }
+  var b = BOOKS[i++];
+  progress.textContent = 'Asking Open Library about book ' + i + ' of ' + BOOKS.length + '…';
+  lookup(b).then(function (docs) { render(b, docs); }, function (err) { render(b, [], err.message || 'no answer'); })
+    .then(function () { setTimeout(next, 700); });   // one polite question at a time
+}
+output();
+next();
+</script>
+</body>
+</html>
