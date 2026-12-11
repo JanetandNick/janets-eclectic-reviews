@@ -75,7 +75,7 @@ YEARS = {
         ("Abigails mother", "Abigail's mother"), ("(BLCC2016)", "(BLCC 2016)"), ("( BLCC series)", "(BLCC series)"),
         ("( charity shop purchase)", "(charity shop purchase)"), ("inspector Blampignon", "Inspector Blampignon"),
         ("rescue teams.; the", "rescue teams; the"), ("Dyke(1981/ 1982)", "Dyke (1981/1982)"), ("Kennett & Avon", "Kennet & Avon"),
-        ("June11th", "June 11th"), ("Echoes of the Dead", "Echo of the Dead"),   # title as on the book (Nick, 11 Dec 2026)
+        ("June11th", "June 11th"), ("Echoes of the Dead", "Echo of the Dead"), ("The Thing Round Your Neck", "The Thing Around Your Neck"),   # title as on the book (Nick, 11 Dec 2026)
     ],
     pics={("fiction", 1): "Reviews 2025/Review Pictures 2025/SixMotivesForMurder.jpg", ("fiction", 2): "Reviews 2025/Review Pictures 2025/SparringPartners.jpg",
           ("fiction", 6): "Reviews 2025/Review Pictures 2025/MurderInVienna.jpg", ("fiction", 7): "Reviews 2025/Review Pictures 2025/The-Long-Call.jpg",
@@ -93,7 +93,8 @@ YEARS = {
     tagline={("fiction", 43)},
     # entries whose first line runs several things together in the document
     override={("fiction", 22): {"published": ""},
-              ("fiction", 30): {"slug": "echoes-of-the-dead-alex-gray"},      # address stays as first published
+              ("fiction", 30): {"slug": "echoes-of-the-dead-alex-gray"},
+              ("fiction", 43): {"slug": "the-thing-round-your-neck-chimamanda-ngozi-adichie"},      # address stays as first published
               ("fiction", 55): {"author": "James Patterson & Tad Safran", "published": "2022", "rec": "Cover blurb, Season"},
               ("non-fiction", 2): {"published": "2021 (illustrations by Lucille Clerc)"},
               ("non-fiction", 4): {"rec": "Friends (R&EK) \u2013 Bought from Charity shop", "split_body_at": "A couple in their 60s"}},

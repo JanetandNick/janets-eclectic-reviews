@@ -1,5 +1,5 @@
 ---
-title: The Thing Round Your Neck
+title: The Thing Around Your Neck
 author: Chimamanda Ngozi Adichie
 published: 2009 (4th Estate 2017)
 tagline: Short Stories
